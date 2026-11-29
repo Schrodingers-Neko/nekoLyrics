@@ -9,7 +9,7 @@ Cross-platform, real-time synced lyrics plugin for **Mirabox Stream Dock** (`SDK
 | **Plugin Backend** | `src/plugin/` | TypeScript -> CJS (`esbuild`) on StreamDock's built-in Node 20 | WebSocket SDK v3 host comms, session state, lyrics search/sync, SVG Tiny 1.2 rendering |
 | **Property Inspector** | `src/pi/` | Vanilla TypeScript + dark CSS (`esbuild` IIFE) | Settings UI for both `lyrics` (`propertyInspector/lyrics/`) and `knob` (`propertyInspector/knob/`) |
 | **Shared Types** | `src/shared/types.ts` | TypeScript | Strict contracts for action settings, global settings, status payloads, and PI <-> plugin messages |
-| **Windows Bridge** | `windows-bridge-src/` | C++17 / WinRT SMTC (`/MT` static CRT) | Streams NDJSON track metadata, `LastUpdatedTime`-adjusted elapsed time, `sampledAtUnixMs`, and app ID to `stdout` |
+| **Windows Bridge** | `windows-bridge-src/` | C++20 / WinRT SMTC (`/MT` static CRT) | Streams NDJSON track metadata, `LastUpdatedTime`-adjusted elapsed time, `sampledAtUnixMs`, and app ID to `stdout` |
 | **macOS Bridge** | `plugin/bin/mediaremote-adapter.pl` + `plugin/build/MediaRemoteAdapter.framework/` | Perl + macOS MediaRemote | Streams NDJSON now-playing metadata to `stdout` |
 | **Locales** | Root `*.json` (15 files) | JSON | 14 required Mirabox SDK locales (`de`, `el`, `en`, `es`, `fr`, `it`, `ja`, `ko`, `pl`, `pt`, `ru`, `tr`, `zh_CN`, `zh_HK`) + `ar` |
 
@@ -48,3 +48,4 @@ Copy-Item windows-bridge-src\build\MediaBridge.exe plugin\bin\MediaBridge.exe -F
 5. **SVG Tiny 1.2 compliance:** Always wrap SVG data URIs with `encodeURIComponent(svg)`, include `viewBox="0 0 W H"`, XML-escape both lyric text and `fontFamily`, and avoid `<style>`, `<filter>`, `<clipPath>`, or `<foreignObject>`.
 6. **OS User-Data Cache:** Cache files, per-song offsets, manual lyric bindings, and instrumental flags live in `%LOCALAPPDATA%\nekoLyrics\tracks\` (Windows) or `~/Library/Application Support/nekoLyrics/tracks/` (macOS) keyed by cleaned `title + "\0" + artist` (excluding `bundleIdentifier`), with a 24h TTL on negative hits.
 7. **Do not read compiled bundles:** Never open `dist/**/plugin/index.js` or `release/*` in the editor/agent.
+8. **Lyrics Engine, Host & CI Notes:** Searches **LRCLIB**, **NetEase**, and **QQ Music** in parallel with Damerau–Levenshtein scoring and multi-timestamp (`[00:10.00][01:20.50]`) + `[offset:]` LRC parsing. Requires Stream Dock `v3.10.188.226+` for built-in Node 20 (`v3.10.200+` recommended for full SDK v3 sizing). CI/Release workflows build `ungive/mediaremote-adapter@v0.9.1` natively on `macos-latest` and enable `--no-artwork` on macOS.
