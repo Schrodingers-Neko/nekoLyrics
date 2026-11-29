@@ -43,6 +43,7 @@ jobs:
       - name: Build Windows SMTC Bridge
         shell: pwsh
         run: |
+          $PSNativeCommandUseErrorActionPreference = $true
           cmake -S windows-bridge-src -B windows-bridge-src/build -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build windows-bridge-src/build
           Copy-Item windows-bridge-src\build\MediaBridge.exe plugin\bin\MediaBridge.exe -Force

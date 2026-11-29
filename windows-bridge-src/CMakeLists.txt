@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.15)
 project(MediaBridge LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Enable C++/WinRT (Modern C++17, no /ZW required)
+# Enable C++/WinRT (Modern C++20, no /ZW required)
 add_compile_options(/EHsc)
 add_definitions(-D_WIN32_WINNT=0x0A00) # Target Windows 10
 
