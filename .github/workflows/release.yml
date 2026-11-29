@@ -9,8 +9,59 @@ on:
 permissions:
   contents: write
 
+env:
+  MEDIAREMOTE_ADAPTER_VERSION: v0.9.1
+
 jobs:
+  build-macos-bridge:
+    runs-on: macos-latest
+
+    steps:
+      - name: Clone mediaremote-adapter
+        run: |
+          git clone --depth 1 --branch "${MEDIAREMOTE_ADAPTER_VERSION}" \
+            https://github.com/ungive/mediaremote-adapter.git \
+            "${RUNNER_TEMP}/mediaremote-adapter"
+
+      - name: Build MediaRemoteAdapter.framework
+        run: |
+          cmake -S "${RUNNER_TEMP}/mediaremote-adapter" -B "${RUNNER_TEMP}/mediaremote-adapter/build" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "${RUNNER_TEMP}/mediaremote-adapter/build" --target MediaRemoteAdapter
+
+      - name: Verify universal binary, code signature, and --no-artwork
+        run: |
+          fw="${RUNNER_TEMP}/mediaremote-adapter/build/MediaRemoteAdapter.framework"
+          arch_info="$(lipo -info "${fw}/Versions/A/MediaRemoteAdapter")"
+          echo "${arch_info}"
+          echo "${arch_info}" | grep -q "x86_64"
+          echo "${arch_info}" | grep -q "arm64"
+          codesign --verify --deep --strict --verbose=2 "${fw}"
+          grep -q "no-artwork" "${RUNNER_TEMP}/mediaremote-adapter/bin/mediaremote-adapter.pl"
+
+      - name: Stage macOS bridge with symlink stubs
+        run: |
+          stage="${RUNNER_TEMP}/macos-bridge"
+          mkdir -p "${stage}/bin" "${stage}/build"
+          cp "${RUNNER_TEMP}/mediaremote-adapter/bin/mediaremote-adapter.pl" "${stage}/bin/mediaremote-adapter.pl"
+          perl -pi -e 's/\r\n/\n/g' "${stage}/bin/mediaremote-adapter.pl"
+          cp -R "${RUNNER_TEMP}/mediaremote-adapter/build/MediaRemoteAdapter.framework" "${stage}/build/MediaRemoteAdapter.framework"
+          find "${stage}/build/MediaRemoteAdapter.framework" -type l | while IFS= read -r link; do
+            target="$(readlink "${link}")"
+            echo "Converting symlink: ${link} -> ${target}"
+            rm "${link}"
+            printf '%s' "${target}" > "${link}"
+          done
+
+      - name: Upload macOS bridge artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-bridge
+          path: ${{ runner.temp }}/macos-bridge
+          retention-days: 1
+          include-hidden-files: true
+
   release:
+    needs: build-macos-bridge
     runs-on: windows-latest
 
     steps:
@@ -59,6 +110,37 @@ jobs:
           npm run lint
           npm run validate:locales
           npm test
+
+      - name: Download macOS bridge artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-bridge
+          path: macos-bridge-artifact
+
+      - name: Bundle built macOS bridge
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Copy-Item "macos-bridge-artifact\bin\mediaremote-adapter.pl" "plugin\bin\mediaremote-adapter.pl" -Force
+          if (Test-Path "plugin\build\MediaRemoteAdapter.framework") {
+            Remove-Item "plugin\build\MediaRemoteAdapter.framework" -Recurse -Force
+          }
+          New-Item -ItemType Directory -Path "plugin\build" -Force | Out-Null
+          Copy-Item "macos-bridge-artifact\build\MediaRemoteAdapter.framework" "plugin\build\MediaRemoteAdapter.framework" -Recurse -Force
+          if (-not ((Get-Content "plugin\bin\mediaremote-adapter.pl" -Raw) -match "no-artwork")) {
+            throw "mediaremote-adapter.pl is missing --no-artwork support"
+          }
+          $required = @(
+            "plugin\build\MediaRemoteAdapter.framework\Versions\A\_CodeSignature\CodeResources",
+            "plugin\build\MediaRemoteAdapter.framework\Headers",
+            "plugin\build\MediaRemoteAdapter.framework\Versions\A\MediaRemoteAdapter"
+          )
+          foreach ($item in $required) {
+            if (-not (Test-Path $item)) {
+              throw "Missing staged macOS framework entry: $item"
+            }
+          }
+          Remove-Item "macos-bridge-artifact" -Recurse -Force
 
       - name: Package .sdPlugin installer
         run: npm run package

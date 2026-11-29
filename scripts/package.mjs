@@ -16,6 +16,7 @@ fs.mkdirSync(releaseDir, { recursive: true });
 const MAC_FRAMEWORK_SYMLINKS = new Set([
     `${PLUGIN_ID}/plugin/build/MediaRemoteAdapter.framework/MediaRemoteAdapter`,
     `${PLUGIN_ID}/plugin/build/MediaRemoteAdapter.framework/Resources`,
+    `${PLUGIN_ID}/plugin/build/MediaRemoteAdapter.framework/Headers`,
     `${PLUGIN_ID}/plugin/build/MediaRemoteAdapter.framework/Versions/Current`
 ]);
 
@@ -29,10 +30,6 @@ function walk(currentDir, archivePrefix) {
     for (const item of fs.readdirSync(currentDir, { withFileTypes: true })) {
         const fullPath = path.join(currentDir, item.name);
         const relName = `${archivePrefix}/${item.name}`.replace(/\\/g, "/");
-        if (item.isDirectory()) {
-            walk(fullPath, relName);
-            continue;
-        }
         if (MAC_FRAMEWORK_SYMLINKS.has(relName)) {
             const target = item.isSymbolicLink()
                 ? fs.readlinkSync(fullPath)
@@ -41,6 +38,10 @@ function walk(currentDir, archivePrefix) {
                 new Uint8Array(Buffer.from(target, "utf8")),
                 { os: 3, attrs: 0o120777 * 65536, level: 0 }
             ];
+            continue;
+        }
+        if (item.isDirectory()) {
+            walk(fullPath, relName);
             continue;
         }
         if (item.isFile()) {

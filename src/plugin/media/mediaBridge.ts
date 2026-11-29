@@ -40,6 +40,7 @@ function ensureMacFrameworkSymlinks(pluginDir: string): void {
     const symlinkPaths = [
         path.join(frameworkDir, "Versions", "Current"),
         path.join(frameworkDir, "Resources"),
+        path.join(frameworkDir, "Headers"),
         path.join(frameworkDir, "MediaRemoteAdapter")
     ];
 
@@ -71,6 +72,24 @@ function ensureMacFrameworkSymlinks(pluginDir: string): void {
             // Ignore permission errors
         }
     }
+}
+
+export function buildMacBridgeArgs(pluginDir: string, supportsNoArtwork?: boolean): string[] {
+    const scriptPath = path.join(pluginDir, "bin", "mediaremote-adapter.pl");
+    const frameworkPath = path.join(pluginDir, "build", "MediaRemoteAdapter.framework");
+    let enableNoArtwork = supportsNoArtwork;
+    if (enableNoArtwork === undefined) {
+        try {
+            enableNoArtwork = fs.readFileSync(scriptPath, "utf8").includes("no-artwork");
+        } catch {
+            enableNoArtwork = false;
+        }
+    }
+    const args = [scriptPath, frameworkPath, "stream", "--no-diff", "--debounce=1000"];
+    if (enableNoArtwork) {
+        args.push("--no-artwork");
+    }
+    return args;
 }
 
 export class MediaBridgeService extends EventEmitter {
@@ -145,13 +164,7 @@ export class MediaBridgeService extends EventEmitter {
             });
         } else if (process.platform === "darwin") {
             ensureMacFrameworkSymlinks(this.pluginDir);
-            proc = spawn("/usr/bin/perl", [
-                path.join(this.pluginDir, "bin", "mediaremote-adapter.pl"),
-                path.join(this.pluginDir, "build", "MediaRemoteAdapter.framework"),
-                "stream",
-                "--no-diff",
-                "--debounce=1000"
-            ], {
+            proc = spawn("/usr/bin/perl", buildMacBridgeArgs(this.pluginDir), {
                 stdio: ["pipe", "pipe", "pipe"]
             });
         } else {
