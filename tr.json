@@ -1,0 +1,51 @@
+{
+  "Name": "Lyrics Meow",
+  "Description": "Gerçek zamanlı senkronize şarkı sözü gösterimi",
+  "Category": "Şarkı Sözleri",
+  "com.neko.streamdock.nekolyrics.lyrics": {
+    "Name": "Şarkı Sözü Göster Miyav",
+    "Tooltip": "Gerçek zamanlı senkronize şarkı sözlerini göster"
+  },
+  "com.neko.streamdock.nekolyrics.knob": {
+    "Name": "Şarkı Sözü Kontrolü Miyav",
+    "Tooltip": "Düğme ile zaman kayması ve görünüm modunu ayarla"
+  },
+  "Localization": {
+    "No media playing": "Oynatılan medya yok",
+    "No lyrics available": "Şarkı sözü yok",
+    "Searching...": "Aranıyor...",
+    "Instrumental": "Enstrümantal",
+    "Song": "Eşleşen Sözler",
+    "Auto match": "Otomatik eşleşme",
+    "Remembered": "Hatırlandı",
+    "Remember": "Hatırla",
+    "Restore auto": "Otomatiğe dön",
+    "Refresh": "Yenile",
+    "Single candidate hint": "Yalnızca bir eşleşme bulundu. Senkron bozuksa zaman kaymasını ayarlayın.",
+    "Mark as Instrumental": "Enstrümantal olarak işaretle",
+    "Display Mode": "Görünüm Modu",
+    "Double Line": "Çift Satır",
+    "Fade Mode": "Geçiş Modu",
+    "Scroll": "Kaydırma",
+    "Single Line": "Tek Satır",
+    "Color Mode": "Renk Modu",
+    "Custom": "Özel",
+    "Rainbow": "Gökkuşağı",
+    "Text Color": "Metin Rengi",
+    "Font Family": "Yazı Tipi",
+    "First-Line Preview": "Başlamadan önce ilk satırı önizle",
+    "Lyric Offset": "Zaman Kayması",
+    "Reset": "Sıfırla",
+    "Press Action": "Basma / Dokunma Eylemi",
+    "Cycle Display Mode": "Mod Değiştir",
+    "Next Lyric Candidate": "Sonraki Aday",
+    "Reset Offset": "Kaymayı Sıfırla",
+    "Toggle Instrumental": "Enstrümantal Aç/Kapat",
+    "Knob Step": "Düğme Adımı",
+    "Ignored Apps": "Yoksayılan Uygulamalar",
+    "Ignore current app": "Geçerli uygulamayı yoksay",
+    "No ignored apps": "Yoksayılan uygulama yok",
+    "Current Player": "Geçerli Oynatıcı",
+    "Source": "Kaynak"
+  }
+}

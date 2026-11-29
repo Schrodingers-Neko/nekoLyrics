@@ -1,4 +1,11 @@
 /.idea/
 /.geminiignore
-/GEMINI.md
-/node_modules
+/node_modules/
+/dist/
+/release/
+/log/
+/plugin/log/
+/cache/
+/windows-bridge-src/.idea/
+/windows-bridge-src/cmake-build-*/
+/windows-bridge-src/build/

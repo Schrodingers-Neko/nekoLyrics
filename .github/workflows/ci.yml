@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Setup MSVC x64 toolchain
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Build Windows SMTC Bridge
+        shell: pwsh
+        run: |
+          cmake -S windows-bridge-src -B windows-bridge-src/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build windows-bridge-src/build
+          Copy-Item windows-bridge-src\build\MediaBridge.exe plugin\bin\MediaBridge.exe -Force
+          $null | .\plugin\bin\MediaBridge.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Validate locales
+        run: npm run validate:locales
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Package .sdPlugin installer
+        run: npm run package
+
+      - name: Upload packaged plugin artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: com.neko.streamdock.nekolyrics.sdPlugin
+          path: release/com.neko.streamdock.nekolyrics.sdPlugin
+          retention-days: 14

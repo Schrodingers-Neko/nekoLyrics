@@ -1,22 +1,51 @@
 {
-  "Localization": {
-    "No lyrics yet": "暫無歌詞",
-    "Song": "對應歌詞",
-    "Split": "彩虹",
-    "Center": "自訂",
-    "Color Mode": "顏色模式",
-    "Double Line": "雙行",
-    "Single Line": "單行",
-    "Display Mode": "顯示模式",
-    "Text Color": "文字顏色",
-    "Lyric Offset": "歌詞時間偏移",
-    "Fade Mode": "漸變模式"
+  "Name": "歌詞喵",
+  "Description": "跨平台即時同步歌詞顯示",
+  "Category": "歌詞喵",
+  "com.neko.streamdock.nekolyrics.lyrics": {
+    "Name": "歌詞顯示喵",
+    "Tooltip": "即時顯示同步歌詞"
   },
-  "Name": "歌詞",
-  "Description": "歌詞",
-  "Category": "歌詞",
-  "com.neko.nekoLyrics.sdPlugin": {
-    "Tooltip": "歌詞",
-    "Name": "歌詞顯示"
+  "com.neko.streamdock.nekolyrics.knob": {
+    "Name": "歌詞控制喵",
+    "Tooltip": "使用旋鈕調整歌詞時間偏移與顯示模式"
+  },
+  "Localization": {
+    "No media playing": "暫無播放媒體",
+    "No lyrics available": "暫無歌詞",
+    "Searching...": "搜尋歌詞中...",
+    "Instrumental": "純音樂",
+    "Song": "對應歌詞",
+    "Auto match": "自動匹配",
+    "Remembered": "已記住選擇",
+    "Remember": "記住目前歌詞",
+    "Restore auto": "恢復自動",
+    "Refresh": "重新整理",
+    "Single candidate hint": "僅找到一筆歌詞；若整首歌不同步可調整時間偏移。",
+    "Mark as Instrumental": "標記為純音樂",
+    "Display Mode": "顯示模式",
+    "Double Line": "雙行",
+    "Fade Mode": "漸變模式",
+    "Scroll": "捲動",
+    "Single Line": "單行",
+    "Color Mode": "顏色模式",
+    "Custom": "自訂",
+    "Rainbow": "彩虹",
+    "Text Color": "文字顏色",
+    "Font Family": "字型",
+    "First-Line Preview": "歌詞開始前預覽首句",
+    "Lyric Offset": "歌詞時間偏移",
+    "Reset": "重設",
+    "Press Action": "按壓 / 輕觸動作",
+    "Cycle Display Mode": "切換顯示模式",
+    "Next Lyric Candidate": "切換下一筆歌詞",
+    "Reset Offset": "重設偏移",
+    "Toggle Instrumental": "切換純音樂標記",
+    "Knob Step": "旋鈕步進",
+    "Ignored Apps": "忽略的媒體應用",
+    "Ignore current app": "忽略目前應用",
+    "No ignored apps": "暫無忽略的應用",
+    "Current Player": "目前播放器",
+    "Source": "歌詞來源"
   }
 }

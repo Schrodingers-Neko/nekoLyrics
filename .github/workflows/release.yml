@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify tag matches manifest and package versions
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $tagVersion = "${{ github.ref_name }}".TrimStart("v")
+          $manifestVersion = (Get-Content manifest.json -Raw | ConvertFrom-Json).Version
+          $pkgVersion = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($tagVersion -ne $manifestVersion -or $tagVersion -ne $pkgVersion) {
+            throw "Version mismatch: tag=$tagVersion manifest=$manifestVersion package=$pkgVersion"
+          }
+          Write-Host "Verified release version: $tagVersion"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Setup MSVC x64 toolchain
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Build Windows SMTC Bridge
+        shell: pwsh
+        run: |
+          cmake -S windows-bridge-src -B windows-bridge-src/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build windows-bridge-src/build
+          Copy-Item windows-bridge-src\build\MediaBridge.exe plugin\bin\MediaBridge.exe -Force
+          $null | .\plugin\bin\MediaBridge.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify checks and tests
+        run: |
+          npm run typecheck
+          npm run lint
+          npm run validate:locales
+          npm test
+
+      - name: Package .sdPlugin installer
+        run: npm run package
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release/com.neko.streamdock.nekolyrics.sdPlugin

@@ -1,28 +1,31 @@
 import js from "@eslint/js";
 import globals from "globals";
+import tseslint from "typescript-eslint";
 
-export default [
+export default tseslint.config(
     js.configs.recommended,
+    ...tseslint.configs.recommended,
     {
         ignores: [
             "node_modules/**",
             "windows-bridge-src/**",
             "res/**",
             "dist/**",
+            "release/**",
             "build/**",
             "log/**",
-            "propertyInspector/utils/axios.js"
+            "plugin/log/**",
+            "plugin/bin/**",
+            "plugin/build/**"
         ]
     },
-    // Node.js files
     {
-        files: ["plugin/**/*.js"],
+        files: ["src/plugin/**/*.ts", "src/shared/**/*.ts", "tests/**/*.ts", "scripts/**/*.mjs"],
         languageOptions: {
             ecmaVersion: "latest",
-            sourceType: "commonjs",
+            sourceType: "module",
             globals: {
-                ...globals.node,
-                __nccwpck_require__: "readonly"
+                ...globals.node
             }
         },
         rules: {
@@ -30,36 +33,24 @@ export default [
             "quotes": ["error", "double"],
             "semi": ["error", "always"],
             "eqeqeq": ["error", "always"],
-            "no-useless-escape": "error",
-            "no-unused-vars": ["error", { "argsIgnorePattern": "^_", "caughtErrorsIgnorePattern": "^_" }],
-            "no-constant-condition": ["off"],
-            "no-empty": ["off"],
-            "no-prototype-builtins": ["off"]
+            "@typescript-eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_", "caughtErrorsIgnorePattern": "^_" }]
         }
     },
-    // Property Inspector (Browser) files
     {
-        files: ["propertyInspector/**/*.js"],
+        files: ["src/pi/**/*.ts"],
         languageOptions: {
             ecmaVersion: "latest",
             sourceType: "module",
             globals: {
-                ...globals.browser,
-                ...globals.jquery,
-                "$settings": "readonly",
-                "$websocket": "readonly",
-                "$propEvent": "readonly",
-                "$local": "readonly",
-                "$back": "readonly",
-                "$dom": "readonly",
-                "$emit": "readonly"
+                ...globals.browser
             }
         },
         rules: {
             "indent": ["error", 4, { "SwitchCase": 1 }],
             "quotes": ["error", "double"],
             "semi": ["error", "always"],
-            "no-unused-vars": ["warn"]
+            "eqeqeq": ["error", "always"],
+            "@typescript-eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_", "caughtErrorsIgnorePattern": "^_" }]
         }
     }
-];
+);

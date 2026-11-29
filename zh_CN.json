@@ -1,23 +1,51 @@
 {
   "Name": "歌词喵",
-  "Description": "显示歌词的喵",
+  "Description": "跨平台实时同步歌词显示",
   "Category": "歌词喵",
-  "com.neko.nekoLyrics": {
-    "Tooltip": "歌词喵",
-    "Name": "歌词显示喵"
+  "com.neko.streamdock.nekolyrics.lyrics": {
+    "Name": "歌词显示喵",
+    "Tooltip": "实时显示同步歌词"
+  },
+  "com.neko.streamdock.nekolyrics.knob": {
+    "Name": "歌词控制喵",
+    "Tooltip": "使用旋钮调整歌词时间偏移与显示模式"
   },
   "Localization": {
-    "No lyrics yet": "暂无歌词",
+    "No media playing": "暂无播放媒体",
+    "No lyrics available": "暂无歌词",
+    "Searching...": "搜索歌词中...",
+    "Instrumental": "纯音乐",
     "Song": "对应歌词",
-    "Split": "彩虹",
-    "Center": "自定义",
-    "Color Mode": "颜色模式",
-    "Double Line": "双行",
-    "Single Line": "单行",
+    "Auto match": "自动匹配",
+    "Remembered": "已记住选择",
+    "Remember": "记住当前歌词",
+    "Restore auto": "恢复自动",
+    "Refresh": "刷新",
+    "Single candidate hint": "仅找到一个匹配歌词；若整首歌不同步可调节时间偏移。",
+    "Mark as Instrumental": "标记为纯音乐",
     "Display Mode": "显示模式",
-    "Text Color": "文本颜色",
-    "Lyric Offset": "歌词时间偏移",
+    "Double Line": "双行",
     "Fade Mode": "渐变模式",
-	"Font Family": "字体"
+    "Scroll": "滚动",
+    "Single Line": "单行",
+    "Color Mode": "颜色模式",
+    "Custom": "自定义",
+    "Rainbow": "彩虹",
+    "Text Color": "文本颜色",
+    "Font Family": "字体",
+    "First-Line Preview": "歌词开始前预览首句",
+    "Lyric Offset": "歌词时间偏移",
+    "Reset": "重置",
+    "Press Action": "按压 / 轻触动作",
+    "Cycle Display Mode": "切换显示模式",
+    "Next Lyric Candidate": "切换下一条歌词",
+    "Reset Offset": "重置偏移",
+    "Toggle Instrumental": "切换纯音乐标记",
+    "Knob Step": "旋钮步进",
+    "Ignored Apps": "忽略的媒体应用",
+    "Ignore current app": "忽略当前应用",
+    "No ignored apps": "暂无忽略的应用",
+    "Current Player": "当前播放器",
+    "Source": "歌词来源"
   }
 }

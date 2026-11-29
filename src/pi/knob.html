@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Lyrics Control - Property Inspector</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div class="sdpi-wrapper">
+        <div class="section">
+            <div class="status-header">
+                <div class="track-title" id="trackTitle">-</div>
+                <span class="badge" id="sourceBadge">--</span>
+            </div>
+            <div class="track-sub" id="offsetSummary">0.0s</div>
+        </div>
+
+        <div class="section">
+            <div class="field">
+                <label for="stepMs" data-i18n="Knob Step">Knob Step</label>
+                <select id="stepMs">
+                    <option value="50">50 ms</option>
+                    <option value="100">100 ms</option>
+                    <option value="200">200 ms</option>
+                    <option value="500">500 ms</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="pressAction" data-i18n="Press Action">Press / Tap Action</label>
+                <select id="pressAction">
+                    <option value="cycleMode" data-i18n="Cycle Display Mode">Cycle Display Mode</option>
+                    <option value="nextCandidate" data-i18n="Next Lyric Candidate">Next Lyric Candidate</option>
+                    <option value="resetOffset" data-i18n="Reset Offset">Reset Offset</option>
+                    <option value="toggleInstrumental" data-i18n="Toggle Instrumental">Toggle Instrumental</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label data-i18n="Lyric Offset">Lyric Offset</label>
+                <div class="btn-row">
+                    <button id="offsetMinusBtn" type="button">−0.1s</button>
+                    <button id="offsetPlusBtn" type="button">+0.1s</button>
+                    <button id="offsetResetBtn" type="button" data-i18n="Reset">Reset</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="index.js"></script>
+</body>
+</html>

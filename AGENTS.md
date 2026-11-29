@@ -1,0 +1,50 @@
+# AGENTS.md — com.neko.streamdock.nekolyrics
+
+Cross-platform, real-time synced lyrics plugin for **Mirabox Stream Dock** (`SDKVersion: 3`), tailored for the **Stream Dock N4 Pro** (Control Bar, 10 LCD keys, and 4 rotary knobs) as well as standard `Keypad` / `Card` Stream Dock models.
+
+## Architecture
+
+| Layer | Location | Technology | Purpose |
+| :--- | :--- | :--- | :--- |
+| **Plugin Backend** | `src/plugin/` | TypeScript -> CJS (`esbuild`) on StreamDock's built-in Node 20 | WebSocket SDK v3 host comms, session state, lyrics search/sync, SVG Tiny 1.2 rendering |
+| **Property Inspector** | `src/pi/` | Vanilla TypeScript + dark CSS (`esbuild` IIFE) | Settings UI for both `lyrics` (`propertyInspector/lyrics/`) and `knob` (`propertyInspector/knob/`) |
+| **Shared Types** | `src/shared/types.ts` | TypeScript | Strict contracts for action settings, global settings, status payloads, and PI <-> plugin messages |
+| **Windows Bridge** | `windows-bridge-src/` | C++17 / WinRT SMTC (`/MT` static CRT) | Streams NDJSON track metadata, `LastUpdatedTime`-adjusted elapsed time, `sampledAtUnixMs`, and app ID to `stdout` |
+| **macOS Bridge** | `plugin/bin/mediaremote-adapter.pl` + `plugin/build/MediaRemoteAdapter.framework/` | Perl + macOS MediaRemote | Streams NDJSON now-playing metadata to `stdout` |
+| **Locales** | Root `*.json` (15 files) | JSON | 14 required Mirabox SDK locales (`de`, `el`, `en`, `es`, `fr`, `it`, `ja`, `ko`, `pl`, `pt`, `ru`, `tr`, `zh_CN`, `zh_HK`) + `ar` |
+
+### Actions Declared in `manifest.json`
+1. `com.neko.streamdock.nekolyrics.lyrics` (`Controllers: ["Keypad", "Card"]`) — renders synced lyrics dynamically using `payload.width` / `payload.height` (with legacy `touchbarWidth`/`touchbarHeight` fallback).
+2. `com.neko.streamdock.nekolyrics.knob` (`Controllers: ["Knob"]`) — rotary dial HUD for N4 Pro; `dialRotate` adjusts lyric offset in real time, `dialUp` and bare `touchTap` invoke the configured press action.
+
+## Commands
+
+> **Windows PATH note:** If system `PATH` contains a stray `"` character before Node.js, sanitize it in PowerShell before running npm scripts:
+> `$env:PATH = ($env:PATH -replace '"', '')`
+
+```powershell
+npm install              # Install TypeScript, esbuild, fflate, ESLint, ws, log4js
+npm run typecheck        # Run tsc --noEmit
+npm run lint             # Run ESLint across src/, scripts/, and tests/
+npm run validate:locales # Verify all 15 locale JSON files and action UUID keys
+npm test                 # Run unit tests via node --import tsx --test
+npm run build            # Validate locales and bundle backend + PIs into dist/
+npm run package          # Build and produce release/com.neko.streamdock.nekolyrics.sdPlugin (ZIP)
+npm run dev              # Build and install into local StreamDock plugins folder
+```
+
+### Rebuilding `MediaBridge.exe` (Windows)
+```powershell
+cmd /c "`"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat`" && cmake -S windows-bridge-src -B windows-bridge-src/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build windows-bridge-src/build"
+Copy-Item windows-bridge-src\build\MediaBridge.exe plugin\bin\MediaBridge.exe -Force
+```
+
+## Key Invariants & SDK v3 Rules
+
+1. **Never store runtime lists or raw lyrics in `setSettings`:** `this.data[context]` holds user configuration only; send `TrackStatusPayload` to the PI via `sendToPropertyInspector`.
+2. **Always clean up timers & bridge consumers:** Clear `setInterval` inside `dispose()` (`_willDisappear`) and stop the singleton `MediaBridgeService` via `stdin.end()` when the last context disappears.
+3. **Never block the render loop:** Lyrics search runs asynchronously with `AbortSignal.timeout(4500)` and a `selectionGeneration` token to discard stale responses.
+4. **Deduplicate `setImage` frames:** Skip sending unchanged SVGs when paused or when animations are settled in solid-color mode.
+5. **SVG Tiny 1.2 compliance:** Always wrap SVG data URIs with `encodeURIComponent(svg)`, include `viewBox="0 0 W H"`, XML-escape both lyric text and `fontFamily`, and avoid `<style>`, `<filter>`, `<clipPath>`, or `<foreignObject>`.
+6. **OS User-Data Cache:** Cache files, per-song offsets, manual lyric bindings, and instrumental flags live in `%LOCALAPPDATA%\nekoLyrics\tracks\` (Windows) or `~/Library/Application Support/nekoLyrics/tracks/` (macOS) keyed by cleaned `title + "\0" + artist` (excluding `bundleIdentifier`), with a 24h TTL on negative hits.
+7. **Do not read compiled bundles:** Never open `dist/**/plugin/index.js` or `release/*` in the editor/agent.

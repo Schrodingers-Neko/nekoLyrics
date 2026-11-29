@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Neko Lyrics - Property Inspector</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div class="sdpi-wrapper">
+        <div class="section">
+            <div class="status-header">
+                <div class="track-title" id="trackTitle">-</div>
+                <span class="badge" id="matchBadge" data-i18n="Auto match">Auto match</span>
+            </div>
+            <div class="track-sub" id="trackMeta">-</div>
+        </div>
+
+        <div class="section">
+            <div class="field">
+                <label for="candidateSelect" data-i18n="Song">Lyrics Candidate</label>
+                <select id="candidateSelect"></select>
+            </div>
+            <div class="btn-row">
+                <button id="rememberBtn" class="primary" type="button" data-i18n="Remember">Remember</button>
+                <button id="restoreAutoBtn" type="button" data-i18n="Restore auto">Restore auto</button>
+                <button id="refreshBtn" type="button" data-i18n="Refresh">Refresh</button>
+            </div>
+            <div class="hint hidden" id="singleHint" data-i18n="Single candidate hint">
+                Only one lyric match found. Adjust Lyric Offset if timing is off.
+            </div>
+            <label class="checkbox-row">
+                <input type="checkbox" id="instrumentalToggle" />
+                <span data-i18n="Mark as Instrumental">Mark as Instrumental</span>
+            </label>
+        </div>
+
+        <div class="section">
+            <div class="field">
+                <label for="displayMode" data-i18n="Display Mode">Display Mode</label>
+                <select id="displayMode">
+                    <option value="double" data-i18n="Double Line">Double Line</option>
+                    <option value="fade" data-i18n="Fade Mode">Fade Mode</option>
+                    <option value="scroll" data-i18n="Scroll">Scroll</option>
+                    <option value="single" data-i18n="Single Line">Single Line</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="colorMode" data-i18n="Color Mode">Color Mode</label>
+                <select id="colorMode">
+                    <option value="center" data-i18n="Custom">Custom</option>
+                    <option value="split" data-i18n="Rainbow">Rainbow</option>
+                </select>
+            </div>
+
+            <div class="field" id="textColorField">
+                <label for="textColor" data-i18n="Text Color">Text Color</label>
+                <input type="color" id="textColor" value="#ffffff" />
+            </div>
+
+            <div class="field">
+                <label for="fontFamily" data-i18n="Font Family">Font Family</label>
+                <select id="fontFamily">
+                    <option value="Arial">Arial</option>
+                </select>
+            </div>
+
+            <label class="checkbox-row">
+                <input type="checkbox" id="firstLinePreview" checked />
+                <span data-i18n="First-Line Preview">Show first-line preview before lyrics start</span>
+            </label>
+        </div>
+
+        <div class="section">
+            <div class="field">
+                <label for="offsetValue" data-i18n="Lyric Offset">Lyric Offset</label>
+                <div class="offset-controls">
+                    <button id="offsetMinusBtn" type="button">−0.1s</button>
+                    <input type="number" id="offsetValue" value="0.0" step="0.1" />
+                    <button id="offsetPlusBtn" type="button">+0.1s</button>
+                    <button id="offsetResetBtn" type="button" data-i18n="Reset">Reset</button>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="pressAction" data-i18n="Press Action">Press / Tap Action</label>
+                <select id="pressAction">
+                    <option value="cycleMode" data-i18n="Cycle Display Mode">Cycle Display Mode</option>
+                    <option value="nextCandidate" data-i18n="Next Lyric Candidate">Next Lyric Candidate</option>
+                    <option value="resetOffset" data-i18n="Reset Offset">Reset Offset</option>
+                    <option value="toggleInstrumental" data-i18n="Toggle Instrumental">Toggle Instrumental</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="field-row">
+                <label data-i18n="Ignored Apps">Ignored Media Apps</label>
+                <button id="ignoreCurrentBtn" type="button" data-i18n="Ignore current app">Ignore current app</button>
+            </div>
+            <div class="chips" id="ignoredAppsList"></div>
+        </div>
+    </div>
+
+    <script src="index.js"></script>
+</body>
+</html>

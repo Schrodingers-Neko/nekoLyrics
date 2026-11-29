@@ -1,22 +1,51 @@
 {
-  "Localization": {
-    "No lyrics yet": "Nessuna lirica disponibile",
-    "Song": "Corrispondente lirica",
-    "Split": "Arcobaleno",
-    "Center": "Personalizzato",
-    "Color Mode": "Modalità colore",
-    "Double Line": "Doppia riga",
-    "Single Line": "Singola riga",
-    "Display Mode": "Modalità di visualizzazione",
-    "Text Color": "Colore del testo",
-    "Lyric Offset": "Offset temporale delle liriche",
-    "Fade Mode": "Modalità sfumata"
+  "Name": "Lyrics Meow",
+  "Description": "Visualizzazione testi sincronizzati in tempo reale",
+  "Category": "Testi",
+  "com.neko.streamdock.nekolyrics.lyrics": {
+    "Name": "Mostra Testi Miao",
+    "Tooltip": "Mostra testi sincronizzati in tempo reale"
   },
-  "Name": "testo",
-  "Description": "testo",
-  "Category": "testo",
-  "com.neko.nekoLyrics.sdPlugin": {
-    "Tooltip": "testo",
-    "Name": "I testi delle canzoni"
+  "com.neko.streamdock.nekolyrics.knob": {
+    "Name": "Controllo Testi Miao",
+    "Tooltip": "Regola offset e modalità con la manopola"
+  },
+  "Localization": {
+    "No media playing": "Nessun media in riproduzione",
+    "No lyrics available": "Nessun testo disponibile",
+    "Searching...": "Ricerca...",
+    "Instrumental": "Strumentale",
+    "Song": "Testo corrispondente",
+    "Auto match": "Automatico",
+    "Remembered": "Memorizzato",
+    "Remember": "Ricorda",
+    "Restore auto": "Ripristina auto",
+    "Refresh": "Aggiorna",
+    "Single candidate hint": "Trovato un solo risultato. Regola l'offset se non è sincronizzato.",
+    "Mark as Instrumental": "Segna come strumentale",
+    "Display Mode": "Modalità di visualizzazione",
+    "Double Line": "Doppia riga",
+    "Fade Mode": "Modalità sfumata",
+    "Scroll": "Scorrimento",
+    "Single Line": "Singola riga",
+    "Color Mode": "Modalità colore",
+    "Custom": "Personalizzato",
+    "Rainbow": "Arcobaleno",
+    "Text Color": "Colore del testo",
+    "Font Family": "Carattere",
+    "First-Line Preview": "Anteprima prima riga prima dell'inizio",
+    "Lyric Offset": "Offset temporale",
+    "Reset": "Ripristina",
+    "Press Action": "Azione pressione / tocco",
+    "Cycle Display Mode": "Cambia modalità",
+    "Next Lyric Candidate": "Candidato successivo",
+    "Reset Offset": "Azzera offset",
+    "Toggle Instrumental": "Attiva/disattiva strumentale",
+    "Knob Step": "Passo manopola",
+    "Ignored Apps": "App ignorate",
+    "Ignore current app": "Ignora app corrente",
+    "No ignored apps": "Nessuna app ignorata",
+    "Current Player": "Lettore corrente",
+    "Source": "Fonte"
   }
 }

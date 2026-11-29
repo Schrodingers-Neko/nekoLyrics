@@ -1,22 +1,51 @@
 {
-  "Localization": {
-    "No lyrics yet": "No lyrics currently",
-    "Song": "Corresponding lyrics",
-    "Split": "Rainbow",
-    "Center": "Custom",
-    "Color Mode": "Color mode",
-    "Double Line": "Double line",
-    "Single Line": "Single line",
-    "Display Mode": "Display mode",
-    "Text Color": "Text color",
-    "Lyric Offset": "Lyrics time offset",
-    "Fade Mode": "Gradient mode"
+  "Name": "Lyrics Meow",
+  "Description": "Real-time cross-platform synced lyrics display",
+  "Category": "Lyrics Meow",
+  "com.neko.streamdock.nekolyrics.lyrics": {
+    "Name": "Lyrics Display Meow",
+    "Tooltip": "Display real-time synced lyrics"
   },
-  "Name": "lyrics",
-  "Description": "lyrics",
-  "Category": "lyrics",
-  "com.neko.nekoLyrics.sdPlugin": {
-    "Tooltip": "lyrics",
-    "Name": "The lyrics show"
+  "com.neko.streamdock.nekolyrics.knob": {
+    "Name": "Lyrics Control Meow",
+    "Tooltip": "Adjust lyric offset and mode with a rotary knob"
+  },
+  "Localization": {
+    "No media playing": "No media playing",
+    "No lyrics available": "No lyrics available",
+    "Searching...": "Searching...",
+    "Instrumental": "Instrumental",
+    "Song": "Lyrics Candidate",
+    "Auto match": "Auto match",
+    "Remembered": "Remembered",
+    "Remember": "Remember",
+    "Restore auto": "Restore auto",
+    "Refresh": "Refresh",
+    "Single candidate hint": "Only one lyric match found. Adjust Lyric Offset if timing is off.",
+    "Mark as Instrumental": "Mark as Instrumental",
+    "Display Mode": "Display Mode",
+    "Double Line": "Double Line",
+    "Fade Mode": "Fade Mode",
+    "Scroll": "Scroll",
+    "Single Line": "Single Line",
+    "Color Mode": "Color Mode",
+    "Custom": "Custom",
+    "Rainbow": "Rainbow",
+    "Text Color": "Text Color",
+    "Font Family": "Font Family",
+    "First-Line Preview": "Show first-line preview before lyrics start",
+    "Lyric Offset": "Lyric Offset",
+    "Reset": "Reset",
+    "Press Action": "Press / Tap Action",
+    "Cycle Display Mode": "Cycle Display Mode",
+    "Next Lyric Candidate": "Next Lyric Candidate",
+    "Reset Offset": "Reset Offset",
+    "Toggle Instrumental": "Toggle Instrumental",
+    "Knob Step": "Knob Step",
+    "Ignored Apps": "Ignored Media Apps",
+    "Ignore current app": "Ignore current app",
+    "No ignored apps": "No ignored apps",
+    "Current Player": "Current Player",
+    "Source": "Source"
   }
 }

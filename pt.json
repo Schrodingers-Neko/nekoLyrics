@@ -1,22 +1,51 @@
 {
-  "Localization": {
-    "No lyrics yet": "Nenhuma letra disponível",
-    "Song": "Letra correspondente",
-    "Split": "Arco-íris",
-    "Center": "Personalizar",
-    "Color Mode": "Modo de cor",
-    "Double Line": "Dupla linha",
-    "Single Line": "Linha única",
-    "Display Mode": "Modo de exibição",
-    "Text Color": "Cor do texto",
-    "Lyric Offset": "Deslocamento do tempo da letra",
-    "Fade Mode": "Modo de Gradiente"
+  "Name": "Lyrics Meow",
+  "Description": "Exibição de letras sincronizadas em tempo real",
+  "Category": "Letras",
+  "com.neko.streamdock.nekolyrics.lyrics": {
+    "Name": "Exibir Letras Miau",
+    "Tooltip": "Exibir letras sincronizadas em tempo real"
   },
-  "Name": "letras",
-  "Description": "letras",
-  "Category": "letras",
-  "com.neko.nekoLyrics.sdPlugin": {
-    "Tooltip": "letras",
-    "Name": "A letra é exibida"
+  "com.neko.streamdock.nekolyrics.knob": {
+    "Name": "Controle de Letras Miau",
+    "Tooltip": "Ajustar deslocamento e modo com o botão giratório"
+  },
+  "Localization": {
+    "No media playing": "Nenhuma mídia em reprodução",
+    "No lyrics available": "Nenhuma letra disponível",
+    "Searching...": "Pesquisando...",
+    "Instrumental": "Instrumental",
+    "Song": "Letra correspondente",
+    "Auto match": "Automático",
+    "Remembered": "Lembrada",
+    "Remember": "Lembrar",
+    "Restore auto": "Restaurar auto",
+    "Refresh": "Atualizar",
+    "Single candidate hint": "Apenas uma opção encontrada. Ajuste o deslocamento se necessário.",
+    "Mark as Instrumental": "Marcar como instrumental",
+    "Display Mode": "Modo de exibição",
+    "Double Line": "Dupla linha",
+    "Fade Mode": "Modo degradê",
+    "Scroll": "Rolagem",
+    "Single Line": "Linha única",
+    "Color Mode": "Modo de cor",
+    "Custom": "Personalizado",
+    "Rainbow": "Arco-íris",
+    "Text Color": "Cor do texto",
+    "Font Family": "Fonte",
+    "First-Line Preview": "Pré-visualizar primeira linha antes do início",
+    "Lyric Offset": "Deslocamento da letra",
+    "Reset": "Redefinir",
+    "Press Action": "Ação ao pressionar / tocar",
+    "Cycle Display Mode": "Alternar modo",
+    "Next Lyric Candidate": "Próximo candidato",
+    "Reset Offset": "Redefinir deslocamento",
+    "Toggle Instrumental": "Alternar instrumental",
+    "Knob Step": "Passo do botão",
+    "Ignored Apps": "Aplicativos ignorados",
+    "Ignore current app": "Ignorar app atual",
+    "No ignored apps": "Nenhum aplicativo ignorado",
+    "Current Player": "Player atual",
+    "Source": "Fonte"
   }
 }

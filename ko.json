@@ -1,22 +1,51 @@
 {
-  "Localization": {
-    "No lyrics yet": "暂无歌词",
-    "Song": "对应歌词",
-    "Split": "彩虹",
-    "Center": "自定义",
-    "Color Mode": "颜色模式",
-    "Double Line": "双行",
-    "Single Line": "单行",
-    "Display Mode": "显示模式",
-    "Text Color": "文本颜色",
-    "Lyric Offset": "歌词时间偏移",
-    "Fade Mode": "그라데이션 모드"
-  },
-  "Name": "가사",
-  "Description": "가사",
+  "Name": "Lyrics Meow",
+  "Description": "실시간 크로스 플랫폼 가사 표시",
   "Category": "가사",
-  "com.neko.nekoLyrics.sdPlugin": {
-    "Tooltip": "가사",
-    "Name": "가사 표시"
+  "com.neko.streamdock.nekolyrics.lyrics": {
+    "Name": "가사 표시 냥",
+    "Tooltip": "실시간 동기화 가사 표시"
+  },
+  "com.neko.streamdock.nekolyrics.knob": {
+    "Name": "가사 제어 냥",
+    "Tooltip": "노브로 가사 오프셋 및 표시 모드 조정"
+  },
+  "Localization": {
+    "No media playing": "재생 중인 미디어 없음",
+    "No lyrics available": "가사가 없습니다",
+    "Searching...": "검색 중...",
+    "Instrumental": "연주곡",
+    "Song": "가사 후보",
+    "Auto match": "자동 일치",
+    "Remembered": "저장됨",
+    "Remember": "기억하기",
+    "Restore auto": "자동 복원",
+    "Refresh": "새로고침",
+    "Single candidate hint": "후보가 하나뿐입니다. 싱크가 맞지 않으면 오프셋을 조정하세요.",
+    "Mark as Instrumental": "연주곡으로 표시",
+    "Display Mode": "표시 모드",
+    "Double Line": "두 줄",
+    "Fade Mode": "그라데이션 모드",
+    "Scroll": "스크롤",
+    "Single Line": "한 줄",
+    "Color Mode": "색상 모드",
+    "Custom": "사용자 지정",
+    "Rainbow": "무지개",
+    "Text Color": "텍스트 색상",
+    "Font Family": "글꼴",
+    "First-Line Preview": "시작 전 첫 줄 미리보기",
+    "Lyric Offset": "가사 시간 오프셋",
+    "Reset": "초기화",
+    "Press Action": "누르기 / 탭 동작",
+    "Cycle Display Mode": "표시 모드 전환",
+    "Next Lyric Candidate": "다음 가사 후보",
+    "Reset Offset": "오프셋 초기화",
+    "Toggle Instrumental": "연주곡 전환",
+    "Knob Step": "노브 단계",
+    "Ignored Apps": "무시된 앱",
+    "Ignore current app": "현재 앱 무시",
+    "No ignored apps": "무시된 앱 없음",
+    "Current Player": "현재 플레이어",
+    "Source": "출처"
   }
 }

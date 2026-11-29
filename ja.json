@@ -1,22 +1,51 @@
 {
-  "Localization": {
-    "No lyrics yet": "歌詞はまだありません",
-    "Song": "対応する歌詞",
-    "Split": "虹",
-    "Center": "カスタマイズ",
-    "Color Mode": "カラー モード",
-    "Double Line": "二行",
-    "Single Line": "一行",
-    "Display Mode": "表示モード",
-    "Text Color": "テキストカラー",
-    "Lyric Offset": "歌詞の時間オフセット",
-    "Fade Mode": "グラデーションモード"
-  },
-  "Name": "歌詞",
-  "Description": "歌詞",
+  "Name": "Lyrics Meow",
+  "Description": "リアルタイム同期歌詞表示",
   "Category": "歌詞",
-  "com.neko.nekoLyrics.sdPlugin": {
-    "Tooltip": "歌詞",
-    "Name": "歌詞表示"
+  "com.neko.streamdock.nekolyrics.lyrics": {
+    "Name": "歌詞表示にゃ",
+    "Tooltip": "リアルタイム同期歌詞を表示"
+  },
+  "com.neko.streamdock.nekolyrics.knob": {
+    "Name": "歌詞コントロールにゃ",
+    "Tooltip": "ダイヤルで歌詞オフセットと表示モードを調整"
+  },
+  "Localization": {
+    "No media playing": "再生中のメディアなし",
+    "No lyrics available": "歌詞はまだありません",
+    "Searching...": "検索中...",
+    "Instrumental": "インストゥルメンタル",
+    "Song": "対応する歌詞",
+    "Auto match": "自動一致",
+    "Remembered": "保存済み",
+    "Remember": "記憶する",
+    "Restore auto": "自動に戻す",
+    "Refresh": "更新",
+    "Single candidate hint": "候補が1件のみです。タイミングがずれる場合はオフセットを調整してください。",
+    "Mark as Instrumental": "インストゥルメンタルに設定",
+    "Display Mode": "表示モード",
+    "Double Line": "二行",
+    "Fade Mode": "グラデーションモード",
+    "Scroll": "スクロール",
+    "Single Line": "一行",
+    "Color Mode": "カラーモード",
+    "Custom": "カスタマイズ",
+    "Rainbow": "虹",
+    "Text Color": "テキストカラー",
+    "Font Family": "フォント",
+    "First-Line Preview": "開始前に1行目をプレビュー",
+    "Lyric Offset": "歌詞の時間オフセット",
+    "Reset": "リセット",
+    "Press Action": "押下 / タップ動作",
+    "Cycle Display Mode": "表示モードを切り替え",
+    "Next Lyric Candidate": "次の歌詞候補",
+    "Reset Offset": "オフセットをリセット",
+    "Toggle Instrumental": "インストゥルメンタル切り替え",
+    "Knob Step": "ダイヤル刻み幅",
+    "Ignored Apps": "無視するアプリ",
+    "Ignore current app": "現在のアプリを無視",
+    "No ignored apps": "無視されたアプリなし",
+    "Current Player": "現在のプレーヤー",
+    "Source": "ソース"
   }
 }

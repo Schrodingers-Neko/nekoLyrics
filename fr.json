@@ -1,22 +1,51 @@
 {
-  "Localization": {
-    "No lyrics yet": "Pas de paroles pour l'instant",
-    "Song": "Paroles correspondantes",
-    "Split": "Arc-en-ciel",
-    "Center": "Personnalisé",
-    "Color Mode": "Mode couleur",
-    "Double Line": "Double ligne",
-    "Single Line": "ligne unique",
-    "Display Mode": "Mode affichage",
-    "Text Color": "Couleur du texte",
-    "Lyric Offset": "Décalage horaire des paroles",
-    "Fade Mode": "Mode dégradé"
+  "Name": "Lyrics Meow",
+  "Description": "Affichage des paroles synchronisées en temps réel",
+  "Category": "Paroles",
+  "com.neko.streamdock.nekolyrics.lyrics": {
+    "Name": "Affichage Paroles Miaou",
+    "Tooltip": "Afficher les paroles synchronisées en temps réel"
   },
-  "Name": "paroles",
-  "Description": "paroles",
-  "Category": "paroles",
-  "com.neko.nekoLyrics.sdPlugin": {
-    "Tooltip": "paroles",
-    "Name": "les paroles s'affichent"
+  "com.neko.streamdock.nekolyrics.knob": {
+    "Name": "Contrôle Paroles Miaou",
+    "Tooltip": "Ajuster le décalage et le mode via le bouton rotatif"
+  },
+  "Localization": {
+    "No media playing": "Aucun média en lecture",
+    "No lyrics available": "Pas de paroles disponibles",
+    "Searching...": "Recherche...",
+    "Instrumental": "Instrumental",
+    "Song": "Paroles correspondantes",
+    "Auto match": "Automatique",
+    "Remembered": "Mémorisé",
+    "Remember": "Mémoriser",
+    "Restore auto": "Rétablir auto",
+    "Refresh": "Actualiser",
+    "Single candidate hint": "Un seul résultat trouvé. Ajustez le décalage si besoin.",
+    "Mark as Instrumental": "Marquer comme instrumental",
+    "Display Mode": "Mode d'affichage",
+    "Double Line": "Double ligne",
+    "Fade Mode": "Mode dégradé",
+    "Scroll": "Défilement",
+    "Single Line": "Ligne unique",
+    "Color Mode": "Mode couleur",
+    "Custom": "Personnalisé",
+    "Rainbow": "Arc-en-ciel",
+    "Text Color": "Couleur du texte",
+    "Font Family": "Police",
+    "First-Line Preview": "Aperçu de la première ligne avant le début",
+    "Lyric Offset": "Décalage des paroles",
+    "Reset": "Réinitialiser",
+    "Press Action": "Action d'appui / toucher",
+    "Cycle Display Mode": "Changer le mode d'affichage",
+    "Next Lyric Candidate": "Candidat suivant",
+    "Reset Offset": "Réinitialiser le décalage",
+    "Toggle Instrumental": "Basculer instrumental",
+    "Knob Step": "Pas du bouton",
+    "Ignored Apps": "Applications ignorées",
+    "Ignore current app": "Ignorer l'application actuelle",
+    "No ignored apps": "Aucune application ignorée",
+    "Current Player": "Lecteur actuel",
+    "Source": "Source"
   }
 }

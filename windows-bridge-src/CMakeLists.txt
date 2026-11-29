@@ -11,12 +11,13 @@ add_definitions(-D_WIN32_WINNT=0x0A00) # Target Windows 10
 add_executable(MediaBridge main.cpp)
 
 # Link Windows Runtime libraries
-target_link_libraries(MediaBridge PRIVATE 
+target_link_libraries(MediaBridge PRIVATE
     WindowsApp.lib
 )
 
-# Optimization for size
+# Static CRT (/MT) + size optimization for standalone distribution
 if(MSVC)
-    target_compile_options(MediaBridge PRIVATE /O2 /MD /GL)
+    set_property(TARGET MediaBridge PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+    target_compile_options(MediaBridge PRIVATE /O2 /GL)
     target_link_options(MediaBridge PRIVATE /LTCG)
 endif()

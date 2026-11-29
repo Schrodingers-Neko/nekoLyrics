@@ -1,22 +1,51 @@
 {
-  "Localization": {
-    "No lyrics yet": "Brak tekstu piosenki",
-    "Song": "Odpowiedni tekst piosenki",
-    "Split": "Tęcza",
-    "Center": "Dostosowany",
-    "Color Mode": "Tryb kolorów",
-    "Double Line": "Dwuwierszowy",
-    "Single Line": "Jednowierszowy",
-    "Display Mode": "Tryb wyświetlania",
-    "Text Color": "Kolor tekstu",
-    "Lyric Offset": "Przesunięcie czasu tekstu piosenki",
-    "Fade Mode": "Tryb gradientu"
+  "Name": "Lyrics Meow",
+  "Description": "Wyświetlanie zsynchronizowanych tekstów piosenek",
+  "Category": "Teksty",
+  "com.neko.streamdock.nekolyrics.lyrics": {
+    "Name": "Wyświetlanie Tekstu Miau",
+    "Tooltip": "Wyświetlaj zsynchronizowane teksty na żywo"
   },
-  "Name": "słowa",
-  "Description": "słowa",
-  "Category": "słowa",
-  "com.neko.nekoLyrics.sdPlugin": {
-    "Tooltip": "teksty",
-    "Name": "Tekst piosenki wyświetlany"
+  "com.neko.streamdock.nekolyrics.knob": {
+    "Name": "Sterowanie Tekstem Miau",
+    "Tooltip": "Dostosuj przesunięcie i tryb pokrętłem"
+  },
+  "Localization": {
+    "No media playing": "Brak odtwarzania",
+    "No lyrics available": "Brak tekstu piosenki",
+    "Searching...": "Wyszukiwanie...",
+    "Instrumental": "Instrumentalny",
+    "Song": "Dopasowany tekst",
+    "Auto match": "Auto dopasowanie",
+    "Remembered": "Zapamiętano",
+    "Remember": "Zapamiętaj",
+    "Restore auto": "Przywróć auto",
+    "Refresh": "Odśwież",
+    "Single candidate hint": "Znaleziono tylko jeden wynik. Dostosuj przesunięcie czasu w razie potrzeby.",
+    "Mark as Instrumental": "Oznacz jako instrumentalny",
+    "Display Mode": "Tryb wyświetlania",
+    "Double Line": "Dwuwierszowy",
+    "Fade Mode": "Tryb gradientu",
+    "Scroll": "Przewijanie",
+    "Single Line": "Jednowierszowy",
+    "Color Mode": "Tryb kolorów",
+    "Custom": "Własny",
+    "Rainbow": "Tęcza",
+    "Text Color": "Kolor tekstu",
+    "Font Family": "Czcionka",
+    "First-Line Preview": "Podgląd pierwszej linii przed startem",
+    "Lyric Offset": "Przesunięcie tekstu",
+    "Reset": "Resetuj",
+    "Press Action": "Akcja naciśnięcia / dotknięcia",
+    "Cycle Display Mode": "Przełącz tryb",
+    "Next Lyric Candidate": "Następny wynik",
+    "Reset Offset": "Resetuj przesunięcie",
+    "Toggle Instrumental": "Przełącz instrumentalny",
+    "Knob Step": "Krok pokrętła",
+    "Ignored Apps": "Ignorowane aplikacje",
+    "Ignore current app": "Ignoruj bieżącą aplikację",
+    "No ignored apps": "Brak ignorowanych aplikacji",
+    "Current Player": "Bieżący odtwarzacz",
+    "Source": "Źródło"
   }
 }

@@ -1,0 +1,51 @@
+{
+  "Name": "Lyrics Meow",
+  "Description": "Εμφάνιση συγχρονισμένων στίχων σε πραγματικό χρόνο",
+  "Category": "Στίχοι",
+  "com.neko.streamdock.nekolyrics.lyrics": {
+    "Name": "Εμφάνιση Στίχων Νιάου",
+    "Tooltip": "Εμφάνιση συγχρονισμένων στίχων"
+  },
+  "com.neko.streamdock.nekolyrics.knob": {
+    "Name": "Έλεγχος Στίχων Νιάου",
+    "Tooltip": "Ρύθμιση μετατόπισης και λειτουργίας με περιστροφικό κουμπί"
+  },
+  "Localization": {
+    "No media playing": "Δεν παίζει πολυμέσο",
+    "No lyrics available": "Δεν υπάρχουν στίχοι",
+    "Searching...": "Αναζήτηση...",
+    "Instrumental": "Οργανικό",
+    "Song": "Υποψήφιοι στίχοι",
+    "Auto match": "Αυτόματη αντιστοίχιση",
+    "Remembered": "Αποθηκευμένο",
+    "Remember": "Απομνημόνευση",
+    "Restore auto": "Επαναφορά αυτόματου",
+    "Refresh": "Ανανέωση",
+    "Single candidate hint": "Βρέθηκε μόνο ένα αποτέλεσμα. Προσαρμόστε τη μετατόπιση αν χρειάζεται.",
+    "Mark as Instrumental": "Σήμανση ως οργανικό",
+    "Display Mode": "Λειτουργία προβολής",
+    "Double Line": "Διπλή γραμμή",
+    "Fade Mode": "Λειτουργία σταδιακής μετάβασης",
+    "Scroll": "Κύλιση",
+    "Single Line": "Μονή γραμμή",
+    "Color Mode": "Λειτουργία χρώματος",
+    "Custom": "Προσαρμοσμένο",
+    "Rainbow": "Ουράνιο τόξο",
+    "Text Color": "Χρώμα κειμένου",
+    "Font Family": "Γραμματοσειρά",
+    "First-Line Preview": "Προεπισκόπηση πρώτης γραμμής πριν την έναρξη",
+    "Lyric Offset": "Μετατόπιση στίχων",
+    "Reset": "Επαναφορά",
+    "Press Action": "Ενέργεια πατήματος",
+    "Cycle Display Mode": "Εναλλαγή λειτουργίας",
+    "Next Lyric Candidate": "Επόμενος υποψήφιος",
+    "Reset Offset": "Επαναφορά μετατόπισης",
+    "Toggle Instrumental": "Εναλλαγή οργανικού",
+    "Knob Step": "Βήμα περιστροφής",
+    "Ignored Apps": "Αγνοημένες εφαρμογές",
+    "Ignore current app": "Αγνόηση τρέχουσας",
+    "No ignored apps": "Καμία αγνοημένη εφαρμογή",
+    "Current Player": "Τρέχουσα εφαρμογή",
+    "Source": "Πηγή"
+  }
+}

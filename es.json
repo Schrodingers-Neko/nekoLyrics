@@ -1,22 +1,51 @@
 {
-  "Localization": {
-    "No lyrics yet": "No hay letra disponible",
-    "Song": "Letra correspondiente",
-    "Split": "Arcoíris",
-    "Center": "Personalizar",
-    "Color Mode": "Modo de color",
-    "Double Line": "Doble línea",
-    "Single Line": "Una línea",
-    "Display Mode": "Modo de visualización",
-    "Text Color": "Color del texto",
-    "Lyric Offset": "Desfase de tiempo de la letra",
-    "Fade Mode": "Modo de degradado"
+  "Name": "Lyrics Meow",
+  "Description": "Visualización de letras sincronizadas en tiempo real",
+  "Category": "Letras",
+  "com.neko.streamdock.nekolyrics.lyrics": {
+    "Name": "Mostrar Letras Miau",
+    "Tooltip": "Mostrar letras sincronizadas en tiempo real"
   },
-  "Name": "letra",
-  "Description": "letra",
-  "Category": "letra",
-  "com.neko.nekoLyrics.sdPlugin": {
-    "Tooltip": "letra",
-    "Name": "la letra se muestra"
+  "com.neko.streamdock.nekolyrics.knob": {
+    "Name": "Control de Letras Miau",
+    "Tooltip": "Ajustar desfase y modo con el dial"
+  },
+  "Localization": {
+    "No media playing": "Sin reproducción",
+    "No lyrics available": "No hay letra disponible",
+    "Searching...": "Buscando...",
+    "Instrumental": "Instrumental",
+    "Song": "Letra correspondiente",
+    "Auto match": "Automático",
+    "Remembered": "Recordada",
+    "Remember": "Recordar",
+    "Restore auto": "Restaurar auto",
+    "Refresh": "Actualizar",
+    "Single candidate hint": "Solo se encontró una opción. Ajusta el desfase si no coincide el tiempo.",
+    "Mark as Instrumental": "Marcar como instrumental",
+    "Display Mode": "Modo de visualización",
+    "Double Line": "Doble línea",
+    "Fade Mode": "Modo de degradado",
+    "Scroll": "Desplazamiento",
+    "Single Line": "Una línea",
+    "Color Mode": "Modo de color",
+    "Custom": "Personalizado",
+    "Rainbow": "Arcoíris",
+    "Text Color": "Color del texto",
+    "Font Family": "Fuente",
+    "First-Line Preview": "Mostrar primera línea antes del inicio",
+    "Lyric Offset": "Desfase de tiempo",
+    "Reset": "Restablecer",
+    "Press Action": "Acción al pulsar",
+    "Cycle Display Mode": "Cambiar modo",
+    "Next Lyric Candidate": "Siguiente candidato",
+    "Reset Offset": "Restablecer desfase",
+    "Toggle Instrumental": "Alternar instrumental",
+    "Knob Step": "Paso del dial",
+    "Ignored Apps": "Aplicaciones ignoradas",
+    "Ignore current app": "Ignorar app actual",
+    "No ignored apps": "Sin aplicaciones ignoradas",
+    "Current Player": "Reproductor actual",
+    "Source": "Fuente"
   }
 }

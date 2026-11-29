@@ -1,22 +1,51 @@
 {
-  "Localization": {
-    "No lyrics yet": "لا توجد كلمات للأغاني حاليًا",
-    "Song": "كلمات الأغاني المقابلة",
-    "Split": "قوس قزح",
-    "Center": "تخصيص",
-    "Color Mode": "وضع الألوان",
-    "Double Line": "سطرين",
-    "Single Line": "سطر واحد",
-    "Display Mode": "وضع العرض",
-    "Text Color": "لون النص",
-    "Lyric Offset": "انحراف وقت الكلمات",
-    "Fade Mode": "وضعية التدرج"
-  },
   "Name": "كلمات الأغاني",
-  "Description": "كلمات الأغاني",
+  "Description": "عرض كلمات الأغاني المتزامنة لحظياً",
   "Category": "كلمات الأغاني",
-  "com.neko.nekoLyrics.sdPlugin": {
-    "Tooltip": "كلمات الأغاني",
-    "Name": "显示歌词"
+  "com.neko.streamdock.nekolyrics.lyrics": {
+    "Name": "عرض الكلمات مياو",
+    "Tooltip": "عرض كلمات الأغاني المتزامنة"
+  },
+  "com.neko.streamdock.nekolyrics.knob": {
+    "Name": "التحكم بالكلمات مياو",
+    "Tooltip": "تعديل توقيت الكلمات ووضع العرض عبر القرص الدوار"
+  },
+  "Localization": {
+    "No media playing": "لا يوجد وسائط قيد التشغيل",
+    "No lyrics available": "لا توجد كلمات متاحة",
+    "Searching...": "جارٍ البحث...",
+    "Instrumental": "موسيقى بدون كلمات",
+    "Song": "الكلمات المقابلة",
+    "Auto match": "مطابقة تلقائية",
+    "Remembered": "محفوظ",
+    "Remember": "تذكّر",
+    "Restore auto": "استعادة التلقائي",
+    "Refresh": "تحديث",
+    "Single candidate hint": "تم العثور على نتيجة واحدة فقط. عدّل الإزاحة الزمنية عند الحاجة.",
+    "Mark as Instrumental": "تحديد كموسيقى فقط",
+    "Display Mode": "وضع العرض",
+    "Double Line": "سطرين",
+    "Fade Mode": "وضع التلاشي",
+    "Scroll": "تمرير",
+    "Single Line": "سطر واحد",
+    "Color Mode": "وضع الألوان",
+    "Custom": "مخصص",
+    "Rainbow": "قوس قزح",
+    "Text Color": "لون النص",
+    "Font Family": "الخط",
+    "First-Line Preview": "معاينة السطر الأول قبل البدء",
+    "Lyric Offset": "إزاحة توقيت الكلمات",
+    "Reset": "إعادة ضبط",
+    "Press Action": "إجراء الضغط / اللمس",
+    "Cycle Display Mode": "تبديل وضع العرض",
+    "Next Lyric Candidate": "النتيجة التالية",
+    "Reset Offset": "تصفير الإزاحة",
+    "Toggle Instrumental": "تبديل وضع الموسيقى",
+    "Knob Step": "خطوة القرص",
+    "Ignored Apps": "التطبيقات المتجاهلة",
+    "Ignore current app": "تجاهل التطبيق الحالي",
+    "No ignored apps": "لا توجد تطبيقات متجاهلة",
+    "Current Player": "المشغل الحالي",
+    "Source": "المصدر"
   }
 }

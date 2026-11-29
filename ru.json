@@ -1,22 +1,51 @@
 {
-  "Localization": {
-    "No lyrics yet": "Нет текста песни",
-    "Song": "Соответствующий текст песни",
-    "Split": "Радуга",
-    "Center": "Пользовательский",
-    "Color Mode": "Цветовая схема",
-    "Double Line": "Двойной ряд",
-    "Single Line": "Один ряд",
-    "Display Mode": "Режим отображения",
-    "Text Color": "Цвет текста",
-    "Lyric Offset": "Смещение времени текста песни",
-    "Fade Mode": "Режим градиента"
+  "Name": "Lyrics Meow",
+  "Description": "Отображение синхронизированных текстов песен",
+  "Category": "Текст песни",
+  "com.neko.streamdock.nekolyrics.lyrics": {
+    "Name": "Показ текста Мяу",
+    "Tooltip": "Отображение текстов песен в реальном времени"
   },
-  "Name": "текст песни",
-  "Description": "текст песни",
-  "Category": "текст песни",
-  "com.neko.nekoLyrics.sdPlugin": {
-    "Tooltip": "текст песни",
-    "Name": "Текст песни отображается"
+  "com.neko.streamdock.nekolyrics.knob": {
+    "Name": "Управление текстом Мяу",
+    "Tooltip": "Настройка смещения и режима вращением энкодера"
+  },
+  "Localization": {
+    "No media playing": "Нет воспроизведения",
+    "No lyrics available": "Нет текста песни",
+    "Searching...": "Поиск...",
+    "Instrumental": "Инструментал",
+    "Song": "Подходящий текст",
+    "Auto match": "Автоподбор",
+    "Remembered": "Запомнено",
+    "Remember": "Запомнить",
+    "Restore auto": "Сбросить выбор",
+    "Refresh": "Обновить",
+    "Single candidate hint": "Найден только один вариант. При рассинхронизации настройте смещение.",
+    "Mark as Instrumental": "Отметить как инструментал",
+    "Display Mode": "Режим отображения",
+    "Double Line": "Двойной ряд",
+    "Fade Mode": "Режим градиента",
+    "Scroll": "Прокрутка",
+    "Single Line": "Один ряд",
+    "Color Mode": "Цветовая схема",
+    "Custom": "Пользовательский",
+    "Rainbow": "Радуга",
+    "Text Color": "Цвет текста",
+    "Font Family": "Шрифт",
+    "First-Line Preview": "Показ первой строки до начала",
+    "Lyric Offset": "Смещение текста",
+    "Reset": "Сброс",
+    "Press Action": "Действие при нажатии",
+    "Cycle Display Mode": "Сменить режим",
+    "Next Lyric Candidate": "Следующий вариант",
+    "Reset Offset": "Сбросить смещение",
+    "Toggle Instrumental": "Переключить инструментал",
+    "Knob Step": "Шаг энкодера",
+    "Ignored Apps": "Игнорируемые приложения",
+    "Ignore current app": "Игнорировать текущее",
+    "No ignored apps": "Нет игнорируемых",
+    "Current Player": "Текущий плеер",
+    "Source": "Источник"
   }
 }

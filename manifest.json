@@ -1,48 +1,23 @@
 {
-  "Actions": [
-    {
-      "Icon": "res/icon.png",
-      "Name": "歌词显示喵",
-      "DisableAutomaticStates": true,
-      "States": [
-        {
-          "Image": "res/large.png",
-          "TitleAlignment": "center"
-        }
-      ],
-      "Settings": {
-        "color": "#ffffff",
-        "alignment": "split",
-        "colorMode": "center",
-        "mode": "double"
-      },
-      "Controllers": [],
-      "UserTitleEnabled": true,
-      "SupportedInMultiActions": true,
-      "Tooltip": "lyrics",
-      "UUID": "com.neko.nekolyrics",
-      "PropertyInspectorPath": "propertyInspector/lyrics/index.html"
-    }
-  ],
-  "SDKVersion": 1,
+  "SDKVersion": 3,
   "Author": "Schrodingers-Neko",
   "Name": "neko-lyrics",
+  "Description": "Real-time cross-platform synced lyrics display",
+  "Category": "Lyrics",
   "Icon": "res/icon.png",
+  "CategoryIcon": "res/icon.png",
+  "Version": "2.0.0",
+  "URL": "https://github.com/Schrodingers-Neko/nekoLyrics",
   "CodePathWin": "plugin/index.js",
   "CodePathMac": "plugin/index.js",
-  "Description": "lyrics nya",
-  "Category": "lyrics",
-  "CategoryIcon": "res/icon.png",
-  "Version": "1.0.260205",
-  "URL": "https://github.com/Schrodingers-Neko/nekoLyrics",
   "OS": [
     {
       "Platform": "mac",
-      "MinimumVersion": "10.11"
+      "MinimumVersion": "10.15"
     },
     {
       "Platform": "windows",
-      "MinimumVersion": "7"
+      "MinimumVersion": "10"
     }
   ],
   "Software": {
@@ -50,5 +25,58 @@
   },
   "Nodejs": {
     "Version": "20"
-  }
+  },
+  "Actions": [
+    {
+      "UUID": "com.neko.streamdock.nekolyrics.lyrics",
+      "Name": "Lyrics Display Meow",
+      "Tooltip": "Display real-time synced lyrics",
+      "Icon": "res/icon.png",
+      "PropertyInspectorPath": "propertyInspector/lyrics/index.html",
+      "Controllers": [
+        "Keypad",
+        "Card"
+      ],
+      "DisableAutomaticStates": true,
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "Settings": {
+        "color": "#ffffff",
+        "colorMode": "center",
+        "mode": "double",
+        "fontFamily": "Arial",
+        "pressAction": "cycleMode",
+        "showFirstLinePreview": true
+      },
+      "States": [
+        {
+          "Image": "res/large.png",
+          "TitleAlignment": "center"
+        }
+      ]
+    },
+    {
+      "UUID": "com.neko.streamdock.nekolyrics.knob",
+      "Name": "Lyrics Control Meow",
+      "Tooltip": "Adjust lyric offset and mode with a rotary knob",
+      "Icon": "res/icon.png",
+      "PropertyInspectorPath": "propertyInspector/knob/index.html",
+      "Controllers": [
+        "Knob"
+      ],
+      "DisableAutomaticStates": true,
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "Settings": {
+        "stepMs": 100,
+        "pressAction": "cycleMode"
+      },
+      "States": [
+        {
+          "Image": "res/large.png",
+          "TitleAlignment": "center"
+        }
+      ]
+    }
+  ]
 }

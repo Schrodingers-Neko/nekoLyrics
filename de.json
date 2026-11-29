@@ -1,22 +1,51 @@
 {
-  "Localization": {
-    "No lyrics yet": "Keine Lyrics verfügbar",
-    "Song": "Entsprechende Lyrics",
-    "Split": "Regenbogen",
-    "Center": "Benutzerdefiniert",
-    "Color Mode": "Farbenmodus",
-    "Double Line": "Doppelte Zeile",
-    "Single Line": "Einzelne Zeile",
-    "Display Mode": "Anzeigemodus",
-    "Text Color": "Textfarbe",
-    "Lyric Offset": "Zeitverschiebung der Lyrics",
-    "Fade Mode": "Verlaufsmodus"
+  "Name": "Lyrics Meow",
+  "Description": "Echtzeit-Anzeige synchronisierter Liedtexte",
+  "Category": "Liedtexte",
+  "com.neko.streamdock.nekolyrics.lyrics": {
+    "Name": "Lyrics-Anzeige Miau",
+    "Tooltip": "Synchronisierte Liedtexte in Echtzeit anzeigen"
   },
-  "Name": "texte",
-  "Description": "texte",
-  "Category": "texte",
-  "com.neko.nekoLyrics.sdPlugin": {
-    "Tooltip": "texte",
-    "Name": "Die Texte zeigen"
+  "com.neko.streamdock.nekolyrics.knob": {
+    "Name": "Lyrics-Steuerung Miau",
+    "Tooltip": "Textversatz und Modus per Drehregler anpassen"
+  },
+  "Localization": {
+    "No media playing": "Keine Medienwiedergabe",
+    "No lyrics available": "Keine Lyrics verfügbar",
+    "Searching...": "Suche...",
+    "Instrumental": "Instrumental",
+    "Song": "Entsprechende Lyrics",
+    "Auto match": "Auto-Treffer",
+    "Remembered": "Gespeichert",
+    "Remember": "Merken",
+    "Restore auto": "Auto wiederherstellen",
+    "Refresh": "Aktualisieren",
+    "Single candidate hint": "Nur ein Treffer gefunden. Passen Sie den Zeitversatz bei Bedarf an.",
+    "Mark as Instrumental": "Als Instrumental markieren",
+    "Display Mode": "Anzeigemodus",
+    "Double Line": "Doppelte Zeile",
+    "Fade Mode": "Verlaufsmodus",
+    "Scroll": "Scrollen",
+    "Single Line": "Einzelne Zeile",
+    "Color Mode": "Farbmodus",
+    "Custom": "Benutzerdefiniert",
+    "Rainbow": "Regenbogen",
+    "Text Color": "Textfarbe",
+    "Font Family": "Schriftart",
+    "First-Line Preview": "Erste Zeile vor Start anzeigen",
+    "Lyric Offset": "Zeitversatz der Lyrics",
+    "Reset": "Zurücksetzen",
+    "Press Action": "Druck- / Tipp-Aktion",
+    "Cycle Display Mode": "Anzeigemodus wechseln",
+    "Next Lyric Candidate": "Nächster Kandidat",
+    "Reset Offset": "Versatz zurücksetzen",
+    "Toggle Instrumental": "Instrumental umschalten",
+    "Knob Step": "Reglerschritt",
+    "Ignored Apps": "Ignorierte Apps",
+    "Ignore current app": "Aktuelle App ignorieren",
+    "No ignored apps": "Keine ignorierten Apps",
+    "Current Player": "Aktueller Player",
+    "Source": "Quelle"
   }
 }
