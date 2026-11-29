@@ -131,8 +131,11 @@ jobs:
             throw "mediaremote-adapter.pl is missing --no-artwork support"
           }
           $required = @(
+            "plugin\build\MediaRemoteAdapter.framework\MediaRemoteAdapter",
+            "plugin\build\MediaRemoteAdapter.framework\Resources",
+            "plugin\build\MediaRemoteAdapter.framework\Versions\Current",
+            "plugin\build\MediaRemoteAdapter.framework\Versions\A\Resources\Info.plist",
             "plugin\build\MediaRemoteAdapter.framework\Versions\A\_CodeSignature\CodeResources",
-            "plugin\build\MediaRemoteAdapter.framework\Headers",
             "plugin\build\MediaRemoteAdapter.framework\Versions\A\MediaRemoteAdapter"
           )
           foreach ($item in $required) {
