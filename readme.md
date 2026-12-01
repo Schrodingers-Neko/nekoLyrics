@@ -2,7 +2,7 @@
 
 # 🎵 nekoLyrics 喵 (`com.neko.streamdock.nekolyrics`)
 
-[![Version](https://img.shields.io/badge/version-v2.0.1-blue.svg)](https://github.com/Schrodingers-Neko/nekoLyrics/releases)
+[![Version](https://img.shields.io/badge/version-v2.1.0-blue.svg)](https://github.com/Schrodingers-Neko/nekoLyrics/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![StreamDock SDK](https://img.shields.io/badge/StreamDock_SDK-v3-5b9dff.svg)](https://github.com/MiraboxSpace/StreamDock-Plugin-SDK)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178c6.svg)](https://www.typescriptlang.org/)
