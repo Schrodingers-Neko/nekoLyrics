@@ -46,6 +46,24 @@
     "Ignore current app": "현재 앱 무시",
     "No ignored apps": "무시된 앱 없음",
     "Current Player": "현재 플레이어",
-    "Source": "출처"
+    "Source": "출처",
+    "Lyric Variant": "가사 버전",
+    "Original": "원문",
+    "Secondary / Translation": "보조 / 번역",
+    "Prefer App Language": "앱 언어 우선",
+    "Lyrics Sources": "가사 소스 우선순위",
+    "OpenLyrics Server": "OpenLyrics 서버 (foobar2000)",
+    "Server URL": "서버 URL",
+    "Access Token": "액세스 토큰",
+    "Token saved": "토큰 저장됨 (유지하려면 비워 두세요)",
+    "Save": "저장",
+    "Test Connection": "연결 테스트",
+    "Clear": "지우기",
+    "Connected": "연결됨",
+    "Connecting...": "연결 중...",
+    "Disconnected": "연결 끊김",
+    "Unauthorized": "인증 실패 (401)",
+    "Disabled": "비활성화됨",
+    "Show lyrics when paused": "일시 정지 중에도 가사 계속 표시"
   }
 }

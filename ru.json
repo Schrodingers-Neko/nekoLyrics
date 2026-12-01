@@ -46,6 +46,24 @@
     "Ignore current app": "Игнорировать текущее",
     "No ignored apps": "Нет игнорируемых",
     "Current Player": "Текущий плеер",
-    "Source": "Источник"
+    "Source": "Источник",
+    "Lyric Variant": "Вариант текста",
+    "Original": "Оригинал",
+    "Secondary / Translation": "Второй / Перевод",
+    "Prefer App Language": "Язык приложения",
+    "Lyrics Sources": "Приоритет источников",
+    "OpenLyrics Server": "Сервер OpenLyrics (foobar2000)",
+    "Server URL": "URL сервера",
+    "Access Token": "Токен доступа",
+    "Token saved": "Токен сохранён (оставьте пустым)",
+    "Save": "Сохранить",
+    "Test Connection": "Проверить",
+    "Clear": "Очистить",
+    "Connected": "Подключено",
+    "Connecting...": "Подключение...",
+    "Disconnected": "Отключено",
+    "Unauthorized": "Нет доступа (401)",
+    "Disabled": "Отключено",
+    "Show lyrics when paused": "Показывать текст на паузе"
   }
 }

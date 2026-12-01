@@ -57,24 +57,49 @@ function isFullWidthChar(char: string): boolean {
     );
 }
 
-export function estimateTextEmWidth(text: string): number {
+const MONOSPACE_FONT_REGEX = /mono|consolas|courier|menlo|monaco|inconsolata|fira\s*(?:code|mono)|jetbrains|cascadia|source\s*code|\bhack\b|fixedsys|terminal|typewriter|andale|iosevka|monolisa|sarasa|meslo|cousine|coding|terminus|profont|fantasque|operator|anony|nsimsun|simsun|mingliu|\bcode\b|等宽|等距|更纱/i;
+const WIDE_FONT_REGEX = /\b(?:arial\s*black|impact|wide\s*latin|copperplate|verdana|tahoma|lucida|century|bookman|rockwell|cooper|rounded|dejavu\s*sans|expanded|extended|heavy|black|wide)\b/i;
+
+function getPrimaryFontName(fontFamily: string): string {
+    return (fontFamily || "").split(",")[0]?.trim() ?? "";
+}
+
+export function isMonospaceFont(fontFamily: string): boolean {
+    return MONOSPACE_FONT_REGEX.test(getPrimaryFontName(fontFamily));
+}
+
+export function isWideFont(fontFamily: string): boolean {
+    return WIDE_FONT_REGEX.test(getPrimaryFontName(fontFamily));
+}
+
+export function estimateTextEmWidth(text: string, fontFamily = ""): number {
+    const mono = isMonospaceFont(fontFamily);
+    const wide = !mono && isWideFont(fontFamily);
     let width = 0;
+
     for (const char of text) {
         if (isFullWidthChar(char)) {
-            width += 1.0;
+            width += 1.06;
+        } else if (mono) {
+            if (/[mwMW@#%&]/.test(char)) {
+                width += 0.72;
+            } else {
+                width += 0.65;
+            }
         } else if (/\s/.test(char)) {
-            width += 0.32;
+            width += 0.36;
         } else if (/[ilI1'`.,:;!|]/.test(char)) {
-            width += 0.3;
+            width += 0.36;
         } else if (/[mwMW@#%&]/.test(char)) {
-            width += 0.92;
+            width += 1.02;
         } else if (/[A-Z0-9]/.test(char)) {
-            width += 0.68;
+            width += 0.75;
         } else {
-            width += 0.56;
+            width += 0.62;
         }
     }
-    return width;
+
+    return wide ? width * 1.18 : width;
 }
 
 export function svgToDataUrl(svg: string): string {
@@ -89,15 +114,17 @@ export function renderStatusSvg(
     color = "#ffffff",
     fontFamily = "Arial"
 ): string {
-    const safeFont = escapeXml(fontFamily || "Arial");
+    const resolvedFont = fontFamily || "Arial";
+    const safeFont = escapeXml(resolvedFont);
     const safeColor = escapeXml(color || "#ffffff");
     const maxWidth = Math.max(20, width * 0.88);
+    const effectiveMaxWidth = Math.max(12, maxWidth - 6);
     const baseSize = width / height < 1.6 ? Math.min(20, width * 0.16) : 20 * (height / 66);
 
     const fit = (text: string, pref: number): number => {
-        const em = estimateTextEmWidth(text);
-        const minSize = Math.max(8, height * 0.1);
-        const byWidth = em > 0 ? maxWidth / em : pref;
+        const em = estimateTextEmWidth(text, resolvedFont);
+        const minSize = Math.max(6, Math.round(height * 0.045 * 10) / 10);
+        const byWidth = em > 0 ? effectiveMaxWidth / em : pref;
         return Math.max(minSize, Math.min(pref, byWidth));
     };
 
@@ -105,7 +132,7 @@ export function renderStatusSvg(
         if (!text) return "";
         const size = Math.round(fit(text, pref) * 10) / 10;
         const strokeWidth = Math.max(1, Math.min(size * 0.065, height * 0.04));
-        const needsClamp = estimateTextEmWidth(text) * size > maxWidth;
+        const needsClamp = estimateTextEmWidth(text, resolvedFont) * size > maxWidth;
         const widthAttr = needsClamp
             ? `textLength="${Math.round(maxWidth)}" lengthAdjust="spacingAndGlyphs"`
             : "";
@@ -186,7 +213,7 @@ export class LyricsAnimator {
 
     private setMaxWidthForEffect(): void {
         if (this.currentEffect === 1) {
-            this.maxwidth = Math.floor((this.width / 3) * 2);
+            this.maxwidth = Math.floor(this.width * 0.63);
         } else {
             this.maxwidth = Math.floor(this.width * 0.88);
         }
@@ -201,21 +228,12 @@ export class LyricsAnimator {
     }
 
     public addLine(newLine: string, currentLine: string): void {
-        if (this.currentEffect === 0 || this.currentEffect === 2 || this.currentEffect === 3) {
-            this.lines = [
-                newLine || "",
-                this.lines[0],
-                this.lines[1],
-                this.lines[2]
-            ];
-        } else {
-            this.lines = [
-                newLine === currentLine ? "" : (newLine || ""),
-                currentLine || "",
-                this.lines[0],
-                this.lines[1]
-            ];
-        }
+        this.lines = [
+            newLine || "",
+            currentLine || "",
+            this.lines[1],
+            this.lines[0]
+        ];
         this.process = 0;
     }
 
@@ -227,9 +245,10 @@ export class LyricsAnimator {
         const preferred = this.isCompactSurface()
             ? Math.min(baseSize * (this.height / 66), this.width * 0.21)
             : baseSize * (this.height / 66);
-        const estimatedEm = estimateTextEmWidth(text);
-        const fitted = estimatedEm > 0 ? this.maxwidth / estimatedEm : preferred;
-        const minimum = Math.max(8, this.height * 0.1);
+        const estimatedEm = estimateTextEmWidth(text, this.fontFamily);
+        const effectiveMaxWidth = Math.max(12, this.maxwidth - 6);
+        const fitted = estimatedEm > 0 ? effectiveMaxWidth / estimatedEm : preferred;
+        const minimum = Math.max(6, Math.round(this.height * 0.045 * 10) / 10);
         return Math.max(minimum, Math.min(preferred, fitted));
     }
 
@@ -270,9 +289,10 @@ export class LyricsAnimator {
 
     private renderFade(progress: number, fill: string): string {
         const parts: string[] = [];
-        for (let i = 0; i < this.lines.length; i++) {
+        for (let i = 0; i < 3; i++) {
             const text = this.lines[i];
             if (!text) continue;
+            if (i === 2 && (progress >= 0.99 || text === this.lines[1])) continue;
             const startY = this.ypos[i] ?? 0;
             const endY = this.ypos[i + 1] ?? 0;
             const y = startY + (endY - startY) * progress;
@@ -292,18 +312,22 @@ export class LyricsAnimator {
         const angleOut = -45 * progress;
         const cx = this.width / 2;
         const cy = this.height / 2;
+        const padX = Math.max(4, Math.round(this.width * 0.015));
         const y1 = this.height * 0.34;
         const y2 = this.height * 0.8;
+        const inBottom = this.lines[0] === this.lines[1] ? "" : this.lines[0];
 
         let out = `<g transform="rotate(${angleIn.toFixed(2)}, ${cx}, ${cy})">` +
-            this.svgText(this.lines[1], fill, 0, y1, this.fittedFontSize(this.lines[1], 24), 1, "start") +
-            this.svgText(this.lines[0], fill, this.width, y2, this.fittedFontSize(this.lines[0], 24), 1, "end") +
+            this.svgText(this.lines[1], fill, padX, y1, this.fittedFontSize(this.lines[1], 24), 1, "start") +
+            this.svgText(inBottom, fill, this.width - padX, y2, this.fittedFontSize(inBottom, 24), 1, "end") +
             "</g>";
 
-        if (progress < 0.99 && (this.lines[2] || this.lines[3])) {
+        const outTop = this.lines[2];
+        const outBottom = this.lines[3] === outTop ? "" : this.lines[3];
+        if (progress < 0.99 && (outTop || outBottom)) {
             out += `<g transform="rotate(${angleOut.toFixed(2)}, ${cx}, ${cy})">` +
-                this.svgText(this.lines[3], fill, (-this.width / 2) * progress, y1, this.fittedFontSize(this.lines[3], 24), 1 - progress, "start") +
-                this.svgText(this.lines[2], fill, this.width + (this.width / 2) * progress, y2, this.fittedFontSize(this.lines[2], 24), 1 - progress, "end") +
+                this.svgText(outTop, fill, padX - (this.width / 2) * progress, y1, this.fittedFontSize(outTop, 24), 1 - progress, "start") +
+                this.svgText(outBottom, fill, this.width - padX + (this.width / 2) * progress, y2, this.fittedFontSize(outBottom, 24), 1 - progress, "end") +
                 "</g>";
         }
 
@@ -319,7 +343,7 @@ export class LyricsAnimator {
             parts.push(this.svgText(inText, fill, x, y, this.fittedFontSize(inText, 36), 1));
         }
         const outText = this.lines[2];
-        if (outText && progress < 0.99) {
+        if (outText && outText !== inText && progress < 0.99) {
             const x = this.width / 2 + this.width * progress;
             parts.push(this.svgText(outText, fill, x, y, this.fittedFontSize(outText, 36), 1 - progress));
         }
@@ -329,16 +353,18 @@ export class LyricsAnimator {
     private renderScroll(progress: number, fill: string): string {
         const parts: string[] = [];
         const centerY = this.height * 0.6;
-        const newSize = this.fittedFontSize(this.lines[0], 24);
+        const inText = this.lines[1];
+        const newSize = this.fittedFontSize(inText, 24);
         const newY = (this.height + newSize) + (centerY - (this.height + newSize)) * progress;
 
-        if (this.lines[1] && progress < 0.99) {
-            const oldSize = this.fittedFontSize(this.lines[1], 24);
+        const outText = this.lines[2];
+        if (outText && outText !== inText && progress < 0.99) {
+            const oldSize = this.fittedFontSize(outText, 24);
             const oldY = centerY + (-oldSize - centerY) * progress;
-            parts.push(this.svgText(this.lines[1], fill, this.width / 2, oldY, oldSize, 1 - progress));
+            parts.push(this.svgText(outText, fill, this.width / 2, oldY, oldSize, 1 - progress));
         }
-        if (this.lines[0]) {
-            parts.push(this.svgText(this.lines[0], fill, this.width / 2, newY, newSize, 1));
+        if (inText) {
+            parts.push(this.svgText(inText, fill, this.width / 2, newY, newSize, 1));
         }
         return parts.join("\n");
     }
@@ -364,13 +390,14 @@ export class LyricsAnimator {
         anchor: "start" | "middle" | "end" = "middle"
     ): string {
         if (!text) return "";
+        const resolvedFont = this.fontFamily || "Arial";
         const roundedSize = Math.max(1, Math.round(fontSize * 10) / 10);
         const strokeWidth = Math.max(1, Math.min(roundedSize * 0.065, this.height * 0.04));
-        const needsWidthLimit = estimateTextEmWidth(text) * roundedSize > this.maxwidth;
+        const needsWidthLimit = estimateTextEmWidth(text, resolvedFont) * roundedSize > this.maxwidth;
         const widthAttr = needsWidthLimit
             ? `textLength="${Math.max(1, Math.round(this.maxwidth))}" lengthAdjust="spacingAndGlyphs"`
             : "";
-        const safeFont = escapeXml(this.fontFamily || "Arial");
+        const safeFont = escapeXml(resolvedFont);
 
         return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="${safeFont}" font-weight="bold" font-size="${roundedSize}" fill="${fill}" text-anchor="${anchor}" opacity="${opacity.toFixed(2)}" stroke="black" stroke-width="${strokeWidth.toFixed(1)}" paint-order="stroke" ${widthAttr}>${escapeXml(text)}</text>`;
     }

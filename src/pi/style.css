@@ -92,7 +92,8 @@ body {
     white-space: nowrap;
 }
 
-.badge.remembered {
+.badge.remembered,
+.badge.connected {
     border-color: rgba(82, 196, 128, 0.5);
     color: var(--success);
 }
@@ -100,6 +101,11 @@ body {
 .badge.instrumental {
     border-color: rgba(255, 178, 56, 0.5);
     color: #ffb238;
+}
+
+.badge.error {
+    border-color: rgba(224, 108, 117, 0.55);
+    color: var(--danger);
 }
 
 .field {
@@ -123,7 +129,8 @@ label {
 
 select,
 input[type="number"],
-input[type="text"] {
+input[type="text"],
+input[type="password"] {
     width: 100%;
     padding: 6px 8px;
     border-radius: 4px;
@@ -136,7 +143,8 @@ input[type="text"] {
 
 select:focus,
 input[type="number"]:focus,
-input[type="text"]:focus {
+input[type="text"]:focus,
+input[type="password"]:focus {
     border-color: #666666;
     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
 }
@@ -251,6 +259,39 @@ button:disabled {
     color: var(--danger);
     font-weight: 700;
     line-height: 1;
+}
+
+.source-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.source-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 4px;
+    background: #323232;
+    border: 1px solid var(--divider);
+}
+
+.source-label {
+    flex: 1;
+    min-width: 0;
+}
+
+.source-move {
+    display: flex;
+    gap: 4px;
+}
+
+.source-move button {
+    padding: 2px 7px;
+    font-size: 11px;
+    line-height: 1.3;
 }
 
 .hidden {

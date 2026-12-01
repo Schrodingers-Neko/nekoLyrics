@@ -46,6 +46,24 @@
     "Ignore current app": "Ignorer l'application actuelle",
     "No ignored apps": "Aucune application ignorée",
     "Current Player": "Lecteur actuel",
-    "Source": "Source"
+    "Source": "Source",
+    "Lyric Variant": "Variante des paroles",
+    "Original": "Original",
+    "Secondary / Translation": "Secondaire / Traduction",
+    "Prefer App Language": "Préférer la langue de l'app",
+    "Lyrics Sources": "Priorité des sources",
+    "OpenLyrics Server": "Serveur OpenLyrics (foobar2000)",
+    "Server URL": "URL du serveur",
+    "Access Token": "Jeton d'accès",
+    "Token saved": "Jeton enregistré (laisser vide pour conserver)",
+    "Save": "Enregistrer",
+    "Test Connection": "Tester la connexion",
+    "Clear": "Effacer",
+    "Connected": "Connecté",
+    "Connecting...": "Connexion...",
+    "Disconnected": "Déconnecté",
+    "Unauthorized": "Non autorisé",
+    "Disabled": "Désactivé",
+    "Show lyrics when paused": "Afficher les paroles en pause"
   }
 }

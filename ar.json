@@ -46,6 +46,24 @@
     "Ignore current app": "تجاهل التطبيق الحالي",
     "No ignored apps": "لا توجد تطبيقات متجاهلة",
     "Current Player": "المشغل الحالي",
-    "Source": "المصدر"
+    "Source": "المصدر",
+    "Lyric Variant": "نسخة الكلمات",
+    "Original": "الأصلية",
+    "Secondary / Translation": "الثانوية / الترجمة",
+    "Prefer App Language": "تفضيل لغة التطبيق",
+    "Lyrics Sources": "أولوية المصادر",
+    "OpenLyrics Server": "خادم OpenLyrics (foobar2000)",
+    "Server URL": "عنوان الخادم",
+    "Access Token": "رمز الوصول",
+    "Token saved": "تم حفظ الرمز (اتركه فارغاً للإبقاء)",
+    "Save": "حفظ",
+    "Test Connection": "اختبار الاتصال",
+    "Clear": "مسح",
+    "Connected": "متصل",
+    "Connecting...": "جارٍ الاتصال...",
+    "Disconnected": "غير متصل",
+    "Unauthorized": "غير مصرح",
+    "Disabled": "معطل",
+    "Show lyrics when paused": "إبقاء عرض الكلمات عند الإيقاف المؤقت"
   }
 }

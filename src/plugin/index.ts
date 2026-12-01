@@ -1,7 +1,7 @@
 import {
-    DEFAULT_GLOBAL_SETTINGS,
     DEFAULT_KNOB_SETTINGS,
     DEFAULT_LYRICS_SETTINGS,
+    normalizeGlobalSettings,
     type GlobalSettings,
     type KnobActionSettings,
     type LyricsActionSettings,
@@ -12,6 +12,7 @@ import {
 import { LyricsDisplayController } from "./controller/lyricsDisplayController.js";
 import { LyricsKnobController } from "./controller/lyricsKnobController.js";
 import { LyricsSessionService } from "./controller/lyricsSession.js";
+import { testOpenLyricsConnection } from "./media/openLyricsClient.js";
 import { getSystemFonts } from "./media/systemFontFetcher.js";
 import { I18nService } from "./sdk/i18n.js";
 import { Actions, Plugins, log } from "./sdk/plugin.js";
@@ -19,6 +20,7 @@ import { Actions, Plugins, log } from "./sdk/plugin.js";
 const plugin = new Plugins<GlobalSettings>();
 const i18n = new I18nService(plugin.pluginRootDir);
 const session = new LyricsSessionService();
+let currentGlobalSettings: GlobalSettings = normalizeGlobalSettings();
 
 const displayControllers = new Map<string, LyricsDisplayController>();
 const knobControllers = new Map<string, LyricsKnobController>();
@@ -34,6 +36,23 @@ function pushStateToPI(targetContext?: string, targetAction?: string): void {
 session.on("change", () => {
     pushStateToPI();
 });
+
+function updateGlobalSettings(patch: Partial<GlobalSettings>): void {
+    currentGlobalSettings = normalizeGlobalSettings({
+        ...currentGlobalSettings,
+        ...patch,
+        openLyrics: {
+            ...currentGlobalSettings.openLyrics,
+            ...(patch.openLyrics ?? {})
+        },
+        enabledSources: {
+            ...currentGlobalSettings.enabledSources,
+            ...(patch.enabledSources ?? {})
+        }
+    });
+    plugin.setGlobalSettings(currentGlobalSettings);
+    session.applyGlobalSettings(currentGlobalSettings);
+}
 
 function getFirstDisplayMode(): LyricsActionSettings["mode"] {
     for (const ctx of displayControllers.keys()) {
@@ -97,17 +116,55 @@ async function handlePiMessage(rawPayload: Record<string, unknown>, context: str
             session.setInstrumental(msg.instrumental);
             break;
         case "setIgnoredApps":
-            plugin.setGlobalSettings({ ignoredApps: msg.ignoredApps });
-            session.setIgnoredApps(msg.ignoredApps);
+            updateGlobalSettings({ ignoredApps: msg.ignoredApps });
             break;
+        case "setSourceConfig":
+            updateGlobalSettings({
+                sourcePriority: msg.sourcePriority,
+                enabledSources: msg.enabledSources
+            });
+            break;
+        case "setVariantPreference":
+            updateGlobalSettings({ variantPreference: msg.variantPreference });
+            break;
+        case "setOpenLyricsConfig": {
+            const nextToken = msg.clearToken
+                ? ""
+                : (typeof msg.token === "string" && msg.token.trim()
+                    ? msg.token.trim()
+                    : currentGlobalSettings.openLyrics.token);
+            const nextEnabled = typeof msg.enabled === "boolean"
+                ? { ...currentGlobalSettings.enabledSources, openlyrics: msg.enabled }
+                : currentGlobalSettings.enabledSources;
+            updateGlobalSettings({
+                enabledSources: nextEnabled,
+                openLyrics: {
+                    baseUrl: msg.baseUrl,
+                    token: nextToken
+                }
+            });
+            break;
+        }
+        case "testOpenLyricsConnection": {
+            const tokenToTest = typeof msg.token === "string" && msg.token.trim()
+                ? msg.token.trim()
+                : currentGlobalSettings.openLyrics.token;
+            const result = await testOpenLyricsConnection(msg.baseUrl, tokenToTest);
+            const reply: PluginToPiMessage = {
+                type: "openLyricsTestResult",
+                ok: result.ok,
+                status: result.status,
+                message: result.message
+            };
+            plugin.sendToPropertyInspector(reply, context, action);
+            break;
+        }
     }
 }
 
 plugin.didReceiveGlobalSettings = (settings) => {
-    const apps = Array.isArray(settings?.ignoredApps)
-        ? settings.ignoredApps
-        : DEFAULT_GLOBAL_SETTINGS.ignoredApps;
-    session.setIgnoredApps(apps);
+    currentGlobalSettings = normalizeGlobalSettings(settings);
+    session.applyGlobalSettings(currentGlobalSettings);
 };
 
 const lyricsAction = new Actions<LyricsActionSettings>({

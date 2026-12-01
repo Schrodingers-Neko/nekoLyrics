@@ -46,6 +46,15 @@
             </div>
 
             <div class="field">
+                <label for="variantPreference" data-i18n="Lyric Variant">Lyric Variant</label>
+                <select id="variantPreference">
+                    <option value="original" data-i18n="Original">Original</option>
+                    <option value="secondary" data-i18n="Secondary / Translation">Secondary / Translation</option>
+                    <option value="locale" data-i18n="Prefer App Language">Prefer App Language</option>
+                </select>
+            </div>
+
+            <div class="field">
                 <label for="colorMode" data-i18n="Color Mode">Color Mode</label>
                 <select id="colorMode">
                     <option value="center" data-i18n="Custom">Custom</option>
@@ -69,6 +78,11 @@
                 <input type="checkbox" id="firstLinePreview" checked />
                 <span data-i18n="First-Line Preview">Show first-line preview before lyrics start</span>
             </label>
+
+            <label class="checkbox-row">
+                <input type="checkbox" id="showWhenPaused" />
+                <span data-i18n="Show lyrics when paused">Keep showing lyrics when paused</span>
+            </label>
         </div>
 
         <div class="section">
@@ -91,6 +105,32 @@
                     <option value="toggleInstrumental" data-i18n="Toggle Instrumental">Toggle Instrumental</option>
                 </select>
             </div>
+        </div>
+
+        <div class="section">
+            <label data-i18n="Lyrics Sources">Lyrics Sources Priority</label>
+            <div class="source-list" id="sourcePriorityList"></div>
+        </div>
+
+        <div class="section">
+            <div class="status-header">
+                <label data-i18n="OpenLyrics Server">OpenLyrics Server (foobar2000)</label>
+                <span class="badge" id="openLyricsBadge" data-i18n="Disabled">Disabled</span>
+            </div>
+            <div class="field">
+                <label for="openLyricsUrl" data-i18n="Server URL">Server URL</label>
+                <input type="text" id="openLyricsUrl" placeholder="http://127.0.0.1:27636" />
+            </div>
+            <div class="field">
+                <label for="openLyricsToken" data-i18n="Access Token">Access Token</label>
+                <input type="password" id="openLyricsToken" autocomplete="off" />
+            </div>
+            <div class="btn-row">
+                <button id="saveOpenLyricsBtn" class="primary" type="button" data-i18n="Save">Save</button>
+                <button id="testOpenLyricsBtn" type="button" data-i18n="Test Connection">Test Connection</button>
+                <button id="clearOpenLyricsTokenBtn" type="button" data-i18n="Clear">Clear</button>
+            </div>
+            <div class="hint hidden" id="openLyricsTestHint"></div>
         </div>
 
         <div class="section">

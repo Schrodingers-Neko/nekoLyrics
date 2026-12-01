@@ -46,7 +46,8 @@
         "mode": "double",
         "fontFamily": "Arial",
         "pressAction": "cycleMode",
-        "showFirstLinePreview": true
+        "showFirstLinePreview": true,
+        "showWhenPaused": false
       },
       "States": [
         {

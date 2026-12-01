@@ -61,3 +61,37 @@ test("HybridSearchEngine does not assign plainLyrics as syncedLyrics on LRCLIB",
     assert.equal(lrc[0]!.syncedLyrics, undefined);
     assert.equal(lrc[0]!.plainLyrics, "Unsynced text");
 });
+
+test("HybridSearchEngine respects priority ordering and skips disabled sources", async () => {
+    const fetchedUrls: string[] = [];
+    const fakeFetch: typeof globalThis.fetch = async (input) => {
+        const url = String(input);
+        fetchedUrls.push(url);
+        if (url.includes("music.163.com")) {
+            return new Response(JSON.stringify({
+                result: {
+                    songs: [
+                        { id: 77, name: "Track One", artists: [{ name: "Singer" }], duration: 200_000 }
+                    ]
+                }
+            }), { status: 200 });
+        }
+        if (url.includes("lrclib.net/api/get")) {
+            return new Response(JSON.stringify({
+                id: 88,
+                trackName: "Track One",
+                artistName: "Singer",
+                duration: 200,
+                syncedLyrics: "[00:01.00]A\n[00:02.00]B\n[00:03.00]C"
+            }), { status: 200 });
+        }
+        return new Response("{}", { status: 404 });
+    };
+
+    const engine = new HybridSearchEngine(fakeFetch);
+    const results = await engine.search("Singer", "Track One", "Album", 200, ["netease", "lrclib"]);
+    assert.ok(results && results.length === 2);
+    assert.equal(results[0]!.source, "netease");
+    assert.equal(results[1]!.source, "lrclib");
+    assert.equal(fetchedUrls.some((u) => u.includes("y.qq.com")), false);
+});

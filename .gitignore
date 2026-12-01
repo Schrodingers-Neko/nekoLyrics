@@ -9,3 +9,4 @@
 /windows-bridge-src/.idea/
 /windows-bridge-src/cmake-build-*/
 /windows-bridge-src/build/
+/src/plugin/sdk/log/

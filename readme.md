@@ -21,7 +21,7 @@
 
 ### 预览
 
-> 以下 SVG 预览由插件渲染引擎直接生成（示例曲目：*预言 (feat. Gin Wigmore)*、*原色*、*晓* —— Sān-Z & HOYO-MiX / 辻 诗音）。
+> 以下 SVG 预览由插件渲染引擎直接生成（示例曲目：Sān-Z & HOYO-MiX —— *预言 (feat. Gin Wigmore)*、*原色*、*ReDreaming Angel*）。
 
 **触控条 —— 双行模式（彩虹渐变 · Georgia 字体 · 英文）**
 
@@ -41,10 +41,10 @@
 
 ### 主要功能
 
-* **常见播放器都能用：** 自动读取系统正在播放的歌曲，无需任何插件或注入，打开播放器放歌就能显示歌词。
-* **多歌词源自动匹配：** 自动从 **LRCLIB**、**网易云音乐**、**QQ 音乐** 搜索并挑选最匹配的版本；如果同一首歌有多个版本，也可以在属性面板中手动切换。
+* **常见播放器都能用：** 自动读取系统正在播放的歌曲，无需任何插件或注入，打开播放器放歌就能显示歌词；支持直连 [foo_openlyrics-furigana](https://github.com/Schrodingers-Neko/foo_openlyrics-furigana) 本地实时共享接口，实现 foobar2000 毫秒级时钟同步与本地歌词优先读取。
+* **自定义歌词源优先级与版本偏好：** 可自由排序并开关 **OpenLyrics**、**LRCLIB**、**网易云音乐**、**QQ 音乐** 四个歌词源，未匹配或无时间轴时自动顺延回退；自动过滤拼音 / 罗马音注音行，并支持切换 **原文 / 次选译文 / 优先匹配应用语言**（如按界面语言选择简/繁体或译文）。
 * **多种样式随意挑：**
-  * **歌词显示喵：** 自动适配 N4 Pro 顶部触控条和方格按键大小；支持 **双行 / 渐变 / 滚动 / 单行** 四种动画，可自定义文字颜色、彩虹渐变和系统字体。
+  * **歌词显示喵：** 自动适配 N4 Pro 顶部触控条和方格按键大小；支持 **双行 / 渐变 / 滚动 / 单行** 四种动画，支持自定义文字颜色、彩虹渐变、系统字体（含等宽/宽体字自适应防溢出），以及 **暂停时保持显示当前歌词** 开关。
   * **歌词控制喵（N4 Pro 旋钮）：** 旋转实时微调歌词快慢（时间偏移），按下或点击旋钮上方屏幕可一键切换模式、换下一版歌词、重置偏移或标记为纯音乐。
 * **自动记住你的调整：** 为某首歌调过时间偏移、选定过歌词版本或标记过纯音乐后，插件会自动记住，以后重装或更新插件也不会丢失。
 * **屏蔽指定播放器 & 15 种语言：** 可以在设置里一键忽略浏览器或特定应用，避免抢占歌词显示；界面支持简体中文、繁体中文、英文、日文等 15 种语言。
@@ -91,7 +91,7 @@ Show real-time synced lyrics right on your **Mirabox Stream Dock** Control Bar, 
 
 ### Preview
 
-> SVG previews rendered directly by `nekoLyrics`'s engine using *预言 (feat. Gin Wigmore)*, *原色*, and *晓* by Sān-Z & HOYO-MiX / 辻 诗音.
+> SVG previews rendered directly by `nekoLyrics`'s engine using *预言 (feat. Gin Wigmore)*, *原色*, and *ReDreaming Angel* by Sān-Z & HOYO-MiX.
 
 **Control Bar — Double Line (Rainbow · Georgia · EN)**
 
@@ -111,10 +111,10 @@ Show real-time synced lyrics right on your **Mirabox Stream Dock** Control Bar, 
 
 ### Highlights
 
-* **Works With Any Modern Player:** Reads what's currently playing directly from Windows or macOS — no player mods or extra setup needed.
-* **Smart Lyric Matching:** Searches **LRCLIB**, **NetEase Cloud Music**, and **QQ Music** together and picks the best-synced lyrics automatically, or lets you switch versions manually from the settings panel.
+* **Works With Any Modern Player:** Reads what's currently playing directly from Windows or macOS — no player mods needed — plus optional direct SSE integration with [foo_openlyrics-furigana](https://github.com/Schrodingers-Neko/foo_openlyrics-furigana) for QPC-calibrated foobar2000 timing and local lyrics.
+* **Source Priority & Lyric Variants:** Reorder and toggle **OpenLyrics**, **LRCLIB**, **NetEase Cloud Music**, and **QQ Music** with automatic fallback; automatically strips romanization lines under CJK lyrics and lets you choose **Original**, **Secondary / Translation**, or **Prefer App Language**.
 * **Custom Looks & N4 Pro Controls:**
-  * **Lyrics Display Meow:** Automatically scales to fit wide Control Bars or square LCD keys, with 4 animation styles (**Double**, **Fade**, **Scroll**, **Single**), custom colors or rainbow gradients, and any installed font.
+  * **Lyrics Display Meow:** Automatically scales to fit wide Control Bars or square LCD keys, with 4 animation styles (**Double**, **Fade**, **Scroll**, **Single**), custom colors or rainbow gradients, font-aware overflow protection (including monospace/wide fonts), and an option to **keep showing lyrics when paused**.
   * **Lyrics Control Meow (N4 Pro Knob):** Turn the knob to nudge lyric timing live, and press or tap above the knob to switch styles, try the next lyric match, reset offset, or mark an instrumental track.
 * **Remembers Your Tweaks:** Per-song timing offsets, pinned lyric choices, and instrumental flags are saved automatically across plugin updates.
 * **App Ignore List & 15 Languages:** Easily hide unwanted apps (such as browsers) from taking over your display; localized in 15 languages.

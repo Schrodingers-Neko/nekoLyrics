@@ -46,6 +46,24 @@
     "Ignore current app": "Αγνόηση τρέχουσας",
     "No ignored apps": "Καμία αγνοημένη εφαρμογή",
     "Current Player": "Τρέχουσα εφαρμογή",
-    "Source": "Πηγή"
+    "Source": "Πηγή",
+    "Lyric Variant": "Παραλλαγή στίχων",
+    "Original": "Πρωτότυπο",
+    "Secondary / Translation": "Δευτερεύον / Μετάφραση",
+    "Prefer App Language": "Προτίμηση γλώσσας εφαρμογής",
+    "Lyrics Sources": "Προτεραιότητα πηγών",
+    "OpenLyrics Server": "Διακομιστής OpenLyrics (foobar2000)",
+    "Server URL": "URL διακομιστή",
+    "Access Token": "Διακριτικό πρόσβασης",
+    "Token saved": "Αποθηκευμένο (αφήστε κενό για διατήρηση)",
+    "Save": "Αποθήκευση",
+    "Test Connection": "Δοκιμή σύνδεσης",
+    "Clear": "Εκκαθάριση",
+    "Connected": "Συνδεδεμένο",
+    "Connecting...": "Σύνδεση...",
+    "Disconnected": "Αποσυνδεδεμένο",
+    "Unauthorized": "Μη εξουσιοδοτημένο",
+    "Disabled": "Απενεργοποιημένο",
+    "Show lyrics when paused": "Συνέχιση εμφάνισης στίχων στην παύση"
   }
 }

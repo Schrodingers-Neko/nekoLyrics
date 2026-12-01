@@ -46,6 +46,24 @@
     "Ignore current app": "忽略目前應用",
     "No ignored apps": "暫無忽略的應用",
     "Current Player": "目前播放器",
-    "Source": "歌詞來源"
+    "Source": "歌詞來源",
+    "Lyric Variant": "歌詞版本偏好",
+    "Original": "原文（預設）",
+    "Secondary / Translation": "次選 / 譯文",
+    "Prefer App Language": "優先符合應用程式語言",
+    "Lyrics Sources": "歌詞來源優先順序",
+    "OpenLyrics Server": "OpenLyrics 伺服器 (foobar2000)",
+    "Server URL": "伺服器網址",
+    "Access Token": "存取權杖 (Token)",
+    "Token saved": "已儲存權杖（留空則保留）",
+    "Save": "儲存",
+    "Test Connection": "測試連線",
+    "Clear": "清除",
+    "Connected": "已連線",
+    "Connecting...": "連線中...",
+    "Disconnected": "已中斷",
+    "Unauthorized": "權杖無效 (401)",
+    "Disabled": "已停用",
+    "Show lyrics when paused": "暫停時保持顯示目前歌詞"
   }
 }

@@ -1,17 +1,31 @@
 import { EventEmitter } from "node:events";
-import type {
-    BindingMethod,
-    LyricCandidateSummary,
-    LyricSource,
-    TrackStatusPayload
+import {
+    normalizeGlobalSettings,
+    type BindingMethod,
+    type GlobalSettings,
+    type LyricCandidateSummary,
+    type LyricSource,
+    type OnlineLyricSource,
+    type TrackStatusPayload
 } from "../../shared/types.js";
 import { HybridSearchEngine, type LyricCandidate } from "../lyrics/hybridSearch.js";
 import { LyricsCache, type TrackIdentity } from "../lyrics/lyricsCache.js";
-import { isValidTimedLyric, lookupLyrics, parseLrc, type ParsedLrc } from "../lyrics/lyricsParser.js";
+import {
+    isValidTimedLyric,
+    lookupLyrics,
+    parseLrc,
+    parseOpenLyricsLines,
+    type ParsedLrc
+} from "../lyrics/lyricsParser.js";
 import { MetadataCleaner } from "../lyrics/metadataCleaner.js";
 import { MediaBridgeService, type MediaEvent } from "../media/mediaBridge.js";
+import {
+    OpenLyricsClient,
+    type OpenLyricsLine,
+    type OpenLyricsSnapshot
+} from "../media/openLyricsClient.js";
 import { PlaybackClock } from "../media/playbackClock.js";
-import { log } from "../sdk/plugin.js";
+import { Plugins, log } from "../sdk/plugin.js";
 
 const SEARCH_COOLDOWN_MS = 5000;
 const OFFSET_TOAST_DURATION_MS = 900;
@@ -37,11 +51,19 @@ export class LyricsSessionService extends EventEmitter {
     private readonly clock: PlaybackClock;
     private readonly cache: LyricsCache;
     private readonly searchEngine: HybridSearchEngine;
+    private readonly openLyrics: OpenLyricsClient;
+    private readonly getLanguage: () => string;
 
     private pluginDir = "";
-    private ignoredApps: string[] = [];
+    private globalSettings: GlobalSettings = normalizeGlobalSettings();
+    private lastSmtcEvent: MediaEvent | null = null;
+    private activeProvider: "smtc" | "openlyrics" | "none" = "none";
+    private openLyricsTrackKey = "";
+
     private currentTrack: ActiveTrack | null = null;
     private parsedLrc: ParsedLrc | null = null;
+    private lastRawLrc: string | null = null;
+    private lastOpenLyricsLines: OpenLyricsLine[] | null = null;
     private candidates: LyricCandidate[] = [];
     private activeSource: LyricSource | null = null;
     private activeSongmid: string | null = null;
@@ -61,17 +83,35 @@ export class LyricsSessionService extends EventEmitter {
         mediaBridge = new MediaBridgeService(),
         clock = new PlaybackClock(),
         cache = new LyricsCache(),
-        searchEngine = new HybridSearchEngine()
+        searchEngine = new HybridSearchEngine(),
+        openLyrics = new OpenLyricsClient(),
+        getLanguage: () => string = () => Plugins.language
     ) {
         super();
         this.mediaBridge = mediaBridge;
         this.clock = clock;
         this.cache = cache;
         this.searchEngine = searchEngine;
+        this.openLyrics = openLyrics;
+        this.getLanguage = getLanguage;
         this.cache.init();
 
         this.mediaBridge.on("update", (event: MediaEvent) => {
-            this.handleMediaUpdate(event);
+            this.lastSmtcEvent = event;
+            this.recomputeActiveSource();
+        });
+
+        this.openLyrics.on("snapshot", () => {
+            this.recomputeActiveSource();
+        });
+
+        this.openLyrics.on("playback", () => {
+            this.recomputeActiveSource();
+        });
+
+        this.openLyrics.on("status", () => {
+            this.recomputeActiveSource();
+            this.emitChange();
         });
     }
 
@@ -79,10 +119,8 @@ export class LyricsSessionService extends EventEmitter {
         this.pluginDir = pluginDir;
         this.consumers.add(context);
         this.mediaBridge.start(pluginDir);
-        const last = this.mediaBridge.getLastEvent();
-        if (last && !this.hasMedia) {
-            this.handleMediaUpdate(last);
-        }
+        this.syncOpenLyricsLifecycle();
+        this.recomputeActiveSource();
     }
 
     public removeConsumer(context: string): void {
@@ -90,27 +128,84 @@ export class LyricsSessionService extends EventEmitter {
         if (this.consumers.size === 0) {
             this.clearCooldownTimer();
             this.mediaBridge.stop();
+            this.openLyrics.stop();
         }
     }
 
-    public setIgnoredApps(apps: string[]): void {
-        this.ignoredApps = apps.map((a) => a.trim()).filter((a) => a.length > 0);
-        const last = this.mediaBridge.getLastEvent();
-        if (last) {
-            this.handleMediaUpdate(last);
-        } else {
+    public applyGlobalSettings(nextRaw: Partial<GlobalSettings> | null | undefined): void {
+        const prev = this.globalSettings;
+        const next = normalizeGlobalSettings(nextRaw);
+        this.globalSettings = next;
+
+        const priorityChanged =
+            prev.sourcePriority.join(",") !== next.sourcePriority.join(",") ||
+            JSON.stringify(prev.enabledSources) !== JSON.stringify(next.enabledSources);
+        const variantChanged = prev.variantPreference !== next.variantPreference;
+
+        this.syncOpenLyricsLifecycle();
+
+        if (variantChanged) {
+            this.reparseLoadedLyrics();
+        }
+
+        if (priorityChanged && this.currentTrack && !this.isInstrumental && this.bindingMethod !== "manual_binding") {
+            this.selectionGeneration++;
+            this.lastSearchTimeMs = 0;
+            const startedResolve = this.recomputeActiveSource();
+            if (!startedResolve && this.currentTrack) {
+                void this.resolveTrackLyrics(true);
+            }
+            return;
+        }
+
+        this.recomputeActiveSource();
+        if (variantChanged) {
             this.emitChange();
         }
     }
 
+    public getGlobalSettings(): GlobalSettings {
+        return normalizeGlobalSettings(this.globalSettings);
+    }
+
+    public setIgnoredApps(apps: string[]): void {
+        this.applyGlobalSettings({
+            ...this.globalSettings,
+            ignoredApps: apps
+        });
+    }
+
     public getIgnoredApps(): string[] {
-        return [...this.ignoredApps];
+        return [...this.globalSettings.ignoredApps];
+    }
+
+    private syncOpenLyricsLifecycle(): void {
+        const shouldConnect =
+            this.consumers.size > 0 &&
+            this.globalSettings.enabledSources.openlyrics &&
+            Boolean(this.globalSettings.openLyrics.token.trim());
+
+        if (shouldConnect) {
+            this.openLyrics.start(this.globalSettings.openLyrics.baseUrl, this.globalSettings.openLyrics.token);
+        } else {
+            this.openLyrics.stop();
+        }
+    }
+
+    private reparseLoadedLyrics(): void {
+        const pref = this.globalSettings.variantPreference;
+        const lang = this.getLanguage();
+        if (this.lastOpenLyricsLines) {
+            this.parsedLrc = parseOpenLyricsLines(this.lastOpenLyricsLines, pref, lang);
+        } else if (this.lastRawLrc) {
+            this.parsedLrc = parseLrc(this.lastRawLrc, pref, lang);
+        }
     }
 
     private isAppIgnored(bundleIdentifier: string): boolean {
-        if (!bundleIdentifier || this.ignoredApps.length === 0) return false;
+        if (!bundleIdentifier || this.globalSettings.ignoredApps.length === 0) return false;
         const lower = bundleIdentifier.toLowerCase();
-        return this.ignoredApps.some((pattern) => {
+        return this.globalSettings.ignoredApps.some((pattern) => {
             const p = pattern.toLowerCase();
             return lower === p || lower.includes(p);
         });
@@ -128,29 +223,129 @@ export class LyricsSessionService extends EventEmitter {
         return { title: this.currentTrack.name, artist: this.currentTrack.author };
     }
 
-    private handleMediaUpdate(event: MediaEvent): void {
-        const searchName = event.title || event.album;
+    private resetTrackState(): void {
+        this.selectionGeneration++;
+        this.parsedLrc = null;
+        this.lastRawLrc = null;
+        this.lastOpenLyricsLines = null;
+        this.candidates = [];
+        this.activeSource = null;
+        this.activeSongmid = null;
+        this.bindingMethod = "none";
+        this.isInstrumental = false;
+        this.isSearching = false;
+        this.offsetMs = 0;
+        this.offsetToastUntilPerfMs = 0;
+        this.clearCooldownTimer();
+    }
 
-        if ((!searchName && !event.artist) || this.isAppIgnored(event.bundleIdentifier)) {
+    private recomputeActiveSource(): boolean {
+        const olEnabled = this.globalSettings.enabledSources.openlyrics;
+        const olSnap = olEnabled ? this.openLyrics.getSnapshot() : null;
+        const olEligible = Boolean(
+            olEnabled &&
+            olSnap?.track &&
+            (olSnap.playback.state === "playing" || olSnap.playback.state === "paused")
+        );
+
+        const smtcEv = this.lastSmtcEvent;
+        const smtcSearchName = smtcEv ? (smtcEv.title || smtcEv.album) : "";
+        const smtcEligible = Boolean(
+            smtcEv &&
+            (smtcSearchName || smtcEv.artist) &&
+            !this.isAppIgnored(smtcEv.bundleIdentifier)
+        );
+        const smtcPlayingOther = Boolean(
+            smtcEligible &&
+            smtcEv?.playing &&
+            !smtcEv.bundleIdentifier.toLowerCase().includes("foobar2000")
+        );
+
+        let nextProvider: "smtc" | "openlyrics" | "none" = "none";
+        if (olEligible && (olSnap!.playback.state === "playing" || !smtcPlayingOther)) {
+            nextProvider = "openlyrics";
+        } else if (smtcEligible) {
+            nextProvider = "smtc";
+        }
+
+        if (nextProvider === "none") {
+            const wasActive = this.hasMedia || this.activeProvider !== "none";
+            this.activeProvider = "none";
+            this.openLyricsTrackKey = "";
             this.hasMedia = false;
             this.playing = false;
             this.currentTrack = null;
-            this.parsedLrc = null;
-            this.candidates = [];
-            this.activeSource = null;
-            this.activeSongmid = null;
-            this.bindingMethod = "none";
-            this.isInstrumental = false;
-            this.isSearching = false;
-            this.offsetMs = 0;
+            this.resetTrackState();
             this.clock.reset();
-            this.clearCooldownTimer();
-            this.emitChange();
-            return;
+            if (wasActive) {
+                this.emitChange();
+            }
+            return false;
         }
 
-        this.hasMedia = true;
-        this.playing = event.playing;
+        if (nextProvider === "openlyrics") {
+            const snap = olSnap!;
+            const track = snap.track!;
+            const searchName = track.title || track.album;
+            const durationSec = typeof track.duration_seconds === "number" && Number.isFinite(track.duration_seconds)
+                ? track.duration_seconds
+                : 0;
+            const nextPlaying = snap.playback.state === "playing";
+            const trackChanged =
+                this.activeProvider !== "openlyrics" ||
+                !this.currentTrack ||
+                this.currentTrack.name !== searchName ||
+                this.currentTrack.author !== (track.artist || "") ||
+                Math.abs(this.currentTrack.durationSec - durationSec) > 1.5;
+
+            const nextOlKey = `${snap.track_id ?? ""}:${snap.revision}`;
+            const revisionChanged = nextOlKey !== this.openLyricsTrackKey;
+
+            if (trackChanged) {
+                this.currentTrack = {
+                    name: searchName,
+                    title: track.title || "",
+                    author: track.artist || "",
+                    album: track.album || "",
+                    durationSec,
+                    bundleIdentifier: "foobar2000 (OpenLyrics)"
+                };
+                this.resetTrackState();
+                log.info(`Track changed (OpenLyrics): "${searchName}" by "${track.artist}" (${Math.floor(durationSec)}s)`);
+            }
+
+            const uiChanged =
+                trackChanged ||
+                revisionChanged ||
+                this.playing !== nextPlaying ||
+                !this.hasMedia ||
+                this.activeProvider !== "openlyrics";
+
+            this.activeProvider = "openlyrics";
+            this.openLyricsTrackKey = nextOlKey;
+            this.hasMedia = true;
+            this.playing = nextPlaying;
+
+            let startedResolve = false;
+            if (trackChanged) {
+                startedResolve = true;
+                void this.resolveTrackLyrics(false);
+            } else if (revisionChanged) {
+                if (this.bindingMethod !== "manual_binding" || this.activeSource === "openlyrics") {
+                    this.selectionGeneration++;
+                    startedResolve = true;
+                    void this.resolveTrackLyrics(false, true);
+                }
+            }
+
+            if (uiChanged) {
+                this.emitChange();
+            }
+            return startedResolve;
+        }
+
+        // nextProvider === "smtc"
+        const event = smtcEv!;
         this.clock.update({
             positionMs: event.positionMs,
             durationMs: event.durationMs,
@@ -159,12 +354,28 @@ export class LyricsSessionService extends EventEmitter {
             sampledAtUnixMs: event.sampledAtUnixMs
         });
 
+        const searchName = event.title || event.album;
         const durationSec = event.durationMs / 1000;
-        const trackChanged = !this.currentTrack ||
+        const trackChanged =
+            this.activeProvider !== "smtc" ||
+            !this.currentTrack ||
             this.currentTrack.name !== searchName ||
             this.currentTrack.author !== event.artist ||
             Math.abs(this.currentTrack.durationSec - durationSec) > 1.5;
 
+        const uiChanged =
+            trackChanged ||
+            this.playing !== event.playing ||
+            !this.hasMedia ||
+            this.activeProvider !== "smtc" ||
+            this.currentTrack?.bundleIdentifier !== event.bundleIdentifier;
+
+        this.activeProvider = "smtc";
+        this.openLyricsTrackKey = "";
+        this.hasMedia = true;
+        this.playing = event.playing;
+
+        let startedResolve = false;
         if (trackChanged) {
             this.currentTrack = {
                 name: searchName,
@@ -174,32 +385,27 @@ export class LyricsSessionService extends EventEmitter {
                 durationSec,
                 bundleIdentifier: event.bundleIdentifier
             };
-            this.selectionGeneration++;
-            this.parsedLrc = null;
-            this.candidates = [];
-            this.activeSource = null;
-            this.activeSongmid = null;
-            this.bindingMethod = "none";
-            this.isInstrumental = false;
-            this.isSearching = false;
-            this.offsetMs = 0;
-            this.offsetToastUntilPerfMs = 0;
-            this.clearCooldownTimer();
-
+            this.resetTrackState();
             log.info(`Track changed: "${searchName}" by "${event.artist}" (${Math.floor(durationSec)}s, ${event.bundleIdentifier})`);
+            startedResolve = true;
             void this.resolveTrackLyrics(false);
         }
 
-        this.emitChange();
+        if (uiChanged) {
+            this.emitChange();
+        }
+        return startedResolve;
     }
 
-    private async resolveTrackLyrics(forceRefresh: boolean): Promise<void> {
+    private async resolveTrackLyrics(forceRefresh: boolean, openLyricsRevisionRefresh = false): Promise<void> {
         const track = this.currentTrack;
         if (!track) return;
 
         const identity: TrackIdentity = { title: track.name, artist: track.author };
         const generation = this.selectionGeneration;
         const record = this.cache.getTrackRecord(identity);
+        const pref = this.globalSettings.variantPreference;
+        const lang = this.getLanguage();
 
         if (record?.offsetMs !== undefined) {
             this.offsetMs = record.offsetMs;
@@ -210,6 +416,8 @@ export class LyricsSessionService extends EventEmitter {
             this.isInstrumental = true;
             this.bindingMethod = "instrumental";
             this.parsedLrc = null;
+            this.lastRawLrc = null;
+            this.lastOpenLyricsLines = null;
             this.emitChange();
             return;
         }
@@ -219,35 +427,194 @@ export class LyricsSessionService extends EventEmitter {
             this.bindingMethod = "manual_binding";
             this.activeSource = mb.source;
             this.activeSongmid = mb.songmid;
-            if (record.lyrics && record.songmid === mb.songmid && record.source === mb.source && isValidTimedLyric(record.lyrics)) {
-                this.parsedLrc = parseLrc(record.lyrics);
+            if (mb.source === "openlyrics") {
+                if (this.activeProvider === "openlyrics" && this.applyOpenLyricsSnapshot(this.openLyrics.getSnapshot(), record, true) === "matched") {
+                    return;
+                }
+            } else if (record.lyrics && record.songmid === mb.songmid && record.source === mb.source && isValidTimedLyric(record.lyrics)) {
+                this.parsedLrc = parseLrc(record.lyrics, pref, lang);
+                this.lastRawLrc = record.lyrics;
+                this.lastOpenLyricsLines = null;
                 this.emitChange();
                 return;
-            }
-            const fetched = await this.searchEngine.getLyric(mb.source, mb.songmid);
-            if (generation !== this.selectionGeneration) return;
-            if (fetched && isValidTimedLyric(fetched.lyrics)) {
-                this.parsedLrc = parseLrc(fetched.lyrics);
-                this.cache.saveLyrics(identity, fetched.lyrics, mb.source, mb.songmid);
-                this.emitChange();
-                return;
+            } else {
+                const fetched = await this.searchEngine.getLyric(mb.source, mb.songmid);
+                if (generation !== this.selectionGeneration) return;
+                if (fetched && isValidTimedLyric(fetched.lyrics)) {
+                    this.parsedLrc = parseLrc(fetched.lyrics, pref, lang);
+                    this.lastRawLrc = fetched.lyrics;
+                    this.lastOpenLyricsLines = null;
+                    this.cache.saveLyrics(identity, fetched.lyrics, mb.source, mb.songmid);
+                    this.emitChange();
+                    return;
+                }
             }
         }
 
-        if (!forceRefresh && record?.lyrics && isValidTimedLyric(record.lyrics)) {
-            this.parsedLrc = parseLrc(record.lyrics);
-            this.activeSource = record.source ?? null;
+        const enabledOnline = this.globalSettings.sourcePriority.filter(
+            (s): s is OnlineLyricSource => s !== "openlyrics" && this.globalSettings.enabledSources[s]
+        );
+
+        if (this.activeProvider === "openlyrics") {
+            const olIndex = this.globalSettings.sourcePriority.indexOf("openlyrics");
+            const onlineBeforeOl = enabledOnline.filter(
+                (s) => this.globalSettings.sourcePriority.indexOf(s) < olIndex
+            );
+            const onlineAfterOl = enabledOnline.filter(
+                (s) => this.globalSettings.sourcePriority.indexOf(s) > olIndex
+            );
+
+            if (onlineBeforeOl.length > 0) {
+                const matchedBefore = await this.resolveOnlineLyrics(
+                    track,
+                    identity,
+                    record,
+                    onlineBeforeOl,
+                    generation,
+                    forceRefresh,
+                    false
+                );
+                if (generation !== this.selectionGeneration) return;
+                if (matchedBefore) return;
+            }
+
+            const olOutcome = this.applyOpenLyricsSnapshot(this.openLyrics.getSnapshot(), record);
+            if (olOutcome === "matched" || olOutcome === "waiting") {
+                return;
+            }
+
+            if (onlineAfterOl.length > 0) {
+                await this.resolveOnlineLyrics(
+                    track,
+                    identity,
+                    record,
+                    onlineAfterOl,
+                    generation,
+                    forceRefresh || openLyricsRevisionRefresh,
+                    true
+                );
+            } else {
+                this.parsedLrc = null;
+                this.lastRawLrc = null;
+                this.lastOpenLyricsLines = null;
+                this.activeSource = null;
+                this.activeSongmid = null;
+                this.bindingMethod = "none";
+                this.isSearching = false;
+                this.emitChange();
+            }
+            return;
+        }
+
+        // Active provider is SMTC: resolve from enabled online sources in priority order
+        await this.resolveOnlineLyrics(track, identity, record, enabledOnline, generation, forceRefresh, true);
+    }
+
+    private buildOpenLyricsCandidate(snap: OpenLyricsSnapshot): LyricCandidate {
+        return {
+            songmid: snap.track_id ?? "openlyrics",
+            songname: snap.track?.title || this.currentTrack?.title || this.currentTrack?.name || "OpenLyrics",
+            singer: snap.track?.artist ? [snap.track.artist] : (this.currentTrack?.author ? [this.currentTrack.author] : []),
+            duration: typeof snap.track?.duration_seconds === "number" ? snap.track.duration_seconds : (this.currentTrack?.durationSec ?? 0),
+            cover: null,
+            source: "openlyrics",
+            score: 1000
+        };
+    }
+
+    private applyOpenLyricsSnapshot(
+        snap: OpenLyricsSnapshot | null,
+        record: ReturnType<LyricsCache["getTrackRecord"]>,
+        preserveManualBinding = false
+    ): "matched" | "waiting" | "fallback" {
+        if (!snap?.lyrics) return "fallback";
+        const lyrics = snap.lyrics;
+
+        if (lyrics.status === "searching" || lyrics.status === "waiting_metadata") {
+            this.isSearching = true;
+            this.emitChange();
+            return "waiting";
+        }
+
+        if (lyrics.status === "skipped" && lyrics.reason === "instrumental" && record?.instrumental !== false) {
+            this.isInstrumental = true;
+            this.bindingMethod = "instrumental";
+            this.parsedLrc = null;
+            this.lastRawLrc = null;
+            this.lastOpenLyricsLines = null;
+            this.isSearching = false;
+            this.emitChange();
+            return "matched";
+        }
+
+        if (lyrics.status === "ready" && lyrics.timed && Array.isArray(lyrics.lines)) {
+            const parsed = parseOpenLyricsLines(
+                lyrics.lines,
+                this.globalSettings.variantPreference,
+                this.getLanguage()
+            );
+            if (parsed.lines.length >= 1) {
+                const olCandidate = this.buildOpenLyricsCandidate(snap);
+                this.candidates = [
+                    olCandidate,
+                    ...this.candidates.filter((c) => c.source !== "openlyrics")
+                ];
+                this.parsedLrc = parsed;
+                this.lastOpenLyricsLines = lyrics.lines;
+                this.lastRawLrc = null;
+                this.activeSource = "openlyrics";
+                this.activeSongmid = olCandidate.songmid;
+                this.bindingMethod = preserveManualBinding ? "manual_binding" : "auto";
+                this.isInstrumental = false;
+                this.isSearching = false;
+                this.emitChange();
+                return "matched";
+            }
+        }
+
+        this.isSearching = false;
+        return "fallback";
+    }
+
+    private async resolveOnlineLyrics(
+        track: ActiveTrack,
+        identity: TrackIdentity,
+        record: ReturnType<LyricsCache["getTrackRecord"]>,
+        sources: OnlineLyricSource[],
+        generation: number,
+        forceRefresh: boolean,
+        allowNegativeCacheWrite: boolean
+    ): Promise<boolean> {
+        if (sources.length === 0) return false;
+        const pref = this.globalSettings.variantPreference;
+        const lang = this.getLanguage();
+
+        if (
+            !forceRefresh &&
+            record?.lyrics &&
+            record.source &&
+            record.source !== "openlyrics" &&
+            sources.includes(record.source) &&
+            isValidTimedLyric(record.lyrics)
+        ) {
+            this.parsedLrc = parseLrc(record.lyrics, pref, lang);
+            this.lastRawLrc = record.lyrics;
+            this.lastOpenLyricsLines = null;
+            this.activeSource = record.source;
             this.activeSongmid = record.songmid ?? null;
             this.bindingMethod = "auto";
+            this.isSearching = false;
             this.emitChange();
-            return;
+            return true;
         }
 
         if (!forceRefresh && this.cache.isNegativeCacheFresh(record)) {
             this.parsedLrc = null;
+            this.lastRawLrc = null;
+            this.lastOpenLyricsLines = null;
             this.bindingMethod = "none";
             this.emitChange();
-            return;
+            return false;
         }
 
         const now = Date.now();
@@ -261,7 +628,7 @@ export class LyricsSessionService extends EventEmitter {
                     void this.resolveTrackLyrics(false);
                 }
             }, waitMs);
-            return;
+            return false;
         }
 
         this.isSearching = true;
@@ -273,15 +640,18 @@ export class LyricsSessionService extends EventEmitter {
                 track.author,
                 track.name,
                 track.album,
-                track.durationSec
+                track.durationSec,
+                sources
             );
-            if (generation !== this.selectionGeneration) return;
+            if (generation !== this.selectionGeneration) return false;
 
             this.candidates = results ?? [];
             if (this.candidates.length === 0) {
-                this.cache.saveLyrics(identity, null);
+                if (allowNegativeCacheWrite) {
+                    this.cache.saveLyrics(identity, null);
+                }
                 this.bindingMethod = "none";
-                return;
+                return false;
             }
 
             const maxAttempts = Math.min(this.candidates.length, 3);
@@ -292,25 +662,31 @@ export class LyricsSessionService extends EventEmitter {
                     rawLyrics = candidate.syncedLyrics;
                 } else {
                     const fetched = await this.searchEngine.getLyric(candidate.source, candidate.songmid);
-                    if (generation !== this.selectionGeneration) return;
+                    if (generation !== this.selectionGeneration) return false;
                     rawLyrics = fetched?.lyrics ?? null;
                 }
 
                 if (rawLyrics && isValidTimedLyric(rawLyrics)) {
-                    this.parsedLrc = parseLrc(rawLyrics);
+                    this.parsedLrc = parseLrc(rawLyrics, pref, lang);
+                    this.lastRawLrc = rawLyrics;
+                    this.lastOpenLyricsLines = null;
                     this.activeSource = candidate.source;
                     this.activeSongmid = candidate.songmid;
                     this.bindingMethod = "auto";
                     this.cache.saveLyrics(identity, rawLyrics, candidate.source, candidate.songmid);
                     log.info(`Loaded synced lyrics from ${candidate.source} (${candidate.songmid}, ${this.parsedLrc.lines.length} timed entries)`);
-                    return;
+                    return true;
                 }
             }
 
-            this.cache.saveLyrics(identity, null);
+            if (allowNegativeCacheWrite) {
+                this.cache.saveLyrics(identity, null);
+            }
             this.bindingMethod = "none";
+            return false;
         } catch (err) {
             log.error("Lyrics search failed:", err);
+            return false;
         } finally {
             if (generation === this.selectionGeneration) {
                 this.isSearching = false;
@@ -322,6 +698,26 @@ export class LyricsSessionService extends EventEmitter {
     public async selectCandidate(source: LyricSource, songmid: string, remember: boolean): Promise<void> {
         const identity = this.getTrackIdentity();
         if (!identity) return;
+
+        if (source === "openlyrics") {
+            const record = this.cache.getTrackRecord(identity);
+            const outcome = this.applyOpenLyricsSnapshot(this.openLyrics.getSnapshot(), record, remember);
+            if (outcome !== "matched") {
+                log.warn("OpenLyrics candidate is not currently ready; keeping current lyrics.");
+                return;
+            }
+            if (remember) {
+                this.cache.setManualBinding(identity, {
+                    source: "openlyrics",
+                    songmid: "openlyrics",
+                    songname: identity.title,
+                    singer: [identity.artist]
+                });
+                this.bindingMethod = "manual_binding";
+                this.emitChange();
+            }
+            return;
+        }
 
         const generation = ++this.selectionGeneration;
         const candidate = this.candidates.find((c) => c.source === source && c.songmid === songmid);
@@ -340,7 +736,9 @@ export class LyricsSessionService extends EventEmitter {
             return;
         }
 
-        this.parsedLrc = parseLrc(rawLyrics);
+        this.parsedLrc = parseLrc(rawLyrics, this.globalSettings.variantPreference, this.getLanguage());
+        this.lastRawLrc = rawLyrics;
+        this.lastOpenLyricsLines = null;
         this.activeSource = source;
         this.activeSongmid = songmid;
         this.isInstrumental = false;
@@ -381,12 +779,39 @@ export class LyricsSessionService extends EventEmitter {
         this.selectionGeneration++;
         this.lastSearchTimeMs = 0;
         await this.resolveTrackLyrics(true);
+
+        if (this.activeProvider === "openlyrics" && this.activeSource === "openlyrics") {
+            const track = this.currentTrack;
+            const generation = this.selectionGeneration;
+            const enabledOnline = this.globalSettings.sourcePriority.filter(
+                (s): s is OnlineLyricSource => s !== "openlyrics" && this.globalSettings.enabledSources[s]
+            );
+            if (track && enabledOnline.length > 0) {
+                try {
+                    const online = await this.searchEngine.search(
+                        track.author,
+                        track.name,
+                        track.album,
+                        track.durationSec,
+                        enabledOnline
+                    );
+                    if (generation === this.selectionGeneration && online && online.length > 0) {
+                        const olExisting = this.candidates.filter((c) => c.source === "openlyrics");
+                        this.candidates = [...olExisting, ...online];
+                        this.emitChange();
+                    }
+                } catch (err) {
+                    log.error("Supplementary online search failed:", err);
+                }
+            }
+        }
     }
 
     public async cycleToNextCandidate(): Promise<void> {
-        if (this.candidates.length === 0) {
+        const hasOnline = this.candidates.some((c) => c.source !== "openlyrics");
+        if (this.candidates.length === 0 || (this.activeProvider === "openlyrics" && !hasOnline)) {
             await this.refreshCandidates();
-            return;
+            if (this.candidates.length <= 1) return;
         }
         const idx = this.candidates.findIndex(
             (c) => c.source === this.activeSource && c.songmid === this.activeSongmid
@@ -422,6 +847,8 @@ export class LyricsSessionService extends EventEmitter {
         this.cache.setInstrumental(identity, instrumental);
         if (instrumental) {
             this.parsedLrc = null;
+            this.lastRawLrc = null;
+            this.lastOpenLyricsLines = null;
             this.bindingMethod = "instrumental";
             this.emitChange();
         } else {
@@ -445,6 +872,8 @@ export class LyricsSessionService extends EventEmitter {
             score: c.score
         }));
 
+        const olStatus = this.openLyrics.getStatus();
+
         return {
             hasMedia: this.hasMedia,
             title: this.currentTrack?.title ?? "",
@@ -459,7 +888,14 @@ export class LyricsSessionService extends EventEmitter {
             isInstrumental: this.isInstrumental,
             isSearching: this.isSearching,
             candidates: candidatesSummary,
-            ignoredApps: [...this.ignoredApps]
+            ignoredApps: [...this.globalSettings.ignoredApps],
+            sourcePriority: [...this.globalSettings.sourcePriority],
+            enabledSources: { ...this.globalSettings.enabledSources },
+            variantPreference: this.globalSettings.variantPreference,
+            openLyricsBaseUrl: this.globalSettings.openLyrics.baseUrl,
+            openLyricsHasToken: Boolean(this.globalSettings.openLyrics.token.trim()),
+            openLyricsStatus: olStatus.status,
+            openLyricsError: olStatus.error
         };
     }
 
@@ -473,8 +909,12 @@ export class LyricsSessionService extends EventEmitter {
         };
     }
 
-    public getDisplayFrame(showFirstLinePreview: boolean, translate: (key: string) => string): DisplayFrame {
-        if (!this.hasMedia || !this.playing) {
+    public getDisplayFrame(
+        showFirstLinePreview: boolean,
+        translate: (key: string) => string,
+        showWhenPaused = false
+    ): DisplayFrame {
+        if (!this.hasMedia || (!this.playing && !showWhenPaused)) {
             return { kind: "blank" };
         }
 
@@ -497,7 +937,9 @@ export class LyricsSessionService extends EventEmitter {
         }
 
         if (this.parsedLrc) {
-            const timeMs = this.clock.getPositionMs(this.offsetMs);
+            const timeMs = this.activeProvider === "openlyrics"
+                ? this.openLyrics.getPositionMs(this.offsetMs)
+                : this.clock.getPositionMs(this.offsetMs);
             const lookup = lookupLyrics(this.parsedLrc, timeMs, showFirstLinePreview);
             if (lookup.current) {
                 return { kind: "lyrics", current: lookup.current, next: lookup.next };

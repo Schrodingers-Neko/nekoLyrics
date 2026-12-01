@@ -46,6 +46,24 @@
     "Ignore current app": "現在のアプリを無視",
     "No ignored apps": "無視されたアプリなし",
     "Current Player": "現在のプレーヤー",
-    "Source": "ソース"
+    "Source": "ソース",
+    "Lyric Variant": "歌詞バリエーション",
+    "Original": "オリジナル",
+    "Secondary / Translation": "サブ / 翻訳",
+    "Prefer App Language": "アプリ言語を優先",
+    "Lyrics Sources": "歌詞ソースの優先順位",
+    "OpenLyrics Server": "OpenLyrics サーバー (foobar2000)",
+    "Server URL": "サーバー URL",
+    "Access Token": "アクセストークン",
+    "Token saved": "保存済み（空欄で維持）",
+    "Save": "保存",
+    "Test Connection": "接続テスト",
+    "Clear": "クリア",
+    "Connected": "接続済み",
+    "Connecting...": "接続中...",
+    "Disconnected": "切断",
+    "Unauthorized": "認証失敗 (401)",
+    "Disabled": "無効",
+    "Show lyrics when paused": "一時停止中も現在の歌詞を表示"
   }
 }

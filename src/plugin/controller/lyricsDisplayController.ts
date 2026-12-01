@@ -75,7 +75,11 @@ export class LyricsDisplayController {
         }
 
         const translate = (key: string): string => this.i18n.t(Plugins.language, key, key);
-        const frame = this.session.getDisplayFrame(settings.showFirstLinePreview ?? true, translate);
+        const frame = this.session.getDisplayFrame(
+            settings.showFirstLinePreview ?? true,
+            translate,
+            settings.showWhenPaused ?? false
+        );
 
         if (frame.kind === "blank") {
             this.animator.reset();

@@ -1,4 +1,9 @@
-import type { LyricCandidateSummary, LyricSource } from "../../shared/types.js";
+import {
+    ONLINE_LYRIC_SOURCES,
+    type LyricCandidateSummary,
+    type LyricSource,
+    type OnlineLyricSource
+} from "../../shared/types.js";
 import { MetadataCleaner } from "./metadataCleaner.js";
 
 export interface LyricCandidate extends LyricCandidateSummary {
@@ -74,7 +79,8 @@ export class HybridSearchEngine {
         author: string,
         title: string,
         album: string,
-        actualDurationSec: number
+        actualDurationSec: number,
+        onlinePriority: readonly OnlineLyricSource[] = ONLINE_LYRIC_SOURCES
     ): Promise<LyricCandidate[] | null> {
         const cleanTitle = MetadataCleaner.clean(title || "");
         const cleanAuthor = MetadataCleaner.clean(author || "");
@@ -82,11 +88,26 @@ export class HybridSearchEngine {
         const query = `${cleanTitle} ${cleanAuthor}`.trim();
         if (!query) return null;
 
-        const results = await Promise.allSettled([
-            this.searchNetease(query),
-            this.searchQQ(query),
-            this.searchLRCLIB(cleanTitle, cleanAuthor, cleanAlbum, actualDurationSec)
-        ]);
+        const priority: OnlineLyricSource[] = [];
+        for (const s of onlinePriority) {
+            if (!priority.includes(s)) {
+                priority.push(s);
+            }
+        }
+        if (priority.length === 0) return null;
+
+        const tasks: Array<Promise<LyricCandidate[]>> = [];
+        if (priority.includes("netease")) {
+            tasks.push(this.searchNetease(query));
+        }
+        if (priority.includes("qqmusic")) {
+            tasks.push(this.searchQQ(query));
+        }
+        if (priority.includes("lrclib")) {
+            tasks.push(this.searchLRCLIB(cleanTitle, cleanAuthor, cleanAlbum, actualDurationSec));
+        }
+
+        const results = await Promise.allSettled(tasks);
 
         const pool: LyricCandidate[] = [];
         for (const res of results) {
@@ -157,10 +178,14 @@ export class HybridSearchEngine {
                 }
             }
 
+            const rankBonuses = [30, 15, 5];
+            const rank = priority.indexOf(item.source as OnlineLyricSource);
+            const rankBonus = rank >= 0 ? (rankBonuses[rank] ?? 0) : 0;
+
             if (item.source === "lrclib") {
-                score += item.syncedLyrics ? 30 : -40;
-            } else if (item.source === "netease") {
-                score += 5;
+                score += item.syncedLyrics ? rankBonus : -40;
+            } else {
+                score += rankBonus;
             }
 
             item.score = score;
@@ -296,6 +321,8 @@ export class HybridSearchEngine {
                     ? { lyrics: data.syncedLyrics, source, songmid }
                     : null;
             }
+            default:
+                return null;
         }
     }
 }

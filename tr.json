@@ -46,6 +46,24 @@
     "Ignore current app": "Geçerli uygulamayı yoksay",
     "No ignored apps": "Yoksayılan uygulama yok",
     "Current Player": "Geçerli Oynatıcı",
-    "Source": "Kaynak"
+    "Source": "Kaynak",
+    "Lyric Variant": "Şarkı Sözü Türü",
+    "Original": "Orijinal",
+    "Secondary / Translation": "İkincil / Çeviri",
+    "Prefer App Language": "Uygulama Dilini Tercih Et",
+    "Lyrics Sources": "Kaynak Önceliği",
+    "OpenLyrics Server": "OpenLyrics Sunucusu (foobar2000)",
+    "Server URL": "Sunucu URL'si",
+    "Access Token": "Erişim Belirteci",
+    "Token saved": "Belirteç kaydedildi (korumak için boş bırakın)",
+    "Save": "Kaydet",
+    "Test Connection": "Bağlantıyı Test Et",
+    "Clear": "Temizle",
+    "Connected": "Bağlandı",
+    "Connecting...": "Bağlanıyor...",
+    "Disconnected": "Bağlantı kesildi",
+    "Unauthorized": "Yetkisiz",
+    "Disabled": "Devre dışı",
+    "Show lyrics when paused": "Duraklatıldığında sözleri göstermeyi sürdür"
   }
 }
