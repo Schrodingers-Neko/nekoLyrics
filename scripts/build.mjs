@@ -19,10 +19,12 @@ export async function buildPlugin() {
     const pluginOutDir = path.join(distDir, "plugin");
     const piLyricsDir = path.join(distDir, "propertyInspector", "lyrics");
     const piKnobDir = path.join(distDir, "propertyInspector", "knob");
+    const piArtworkDir = path.join(distDir, "propertyInspector", "artwork");
 
     fs.mkdirSync(pluginOutDir, { recursive: true });
     fs.mkdirSync(piLyricsDir, { recursive: true });
     fs.mkdirSync(piKnobDir, { recursive: true });
+    fs.mkdirSync(piArtworkDir, { recursive: true });
 
     console.log("Bundling backend (esbuild)...");
     await esbuild.build({
@@ -57,10 +59,22 @@ export async function buildPlugin() {
         outfile: path.join(piKnobDir, "index.js")
     });
 
+    await esbuild.build({
+        entryPoints: [path.join(rootDir, "src", "pi", "artwork.ts")],
+        bundle: true,
+        platform: "browser",
+        target: "es2022",
+        format: "iife",
+        minify: true,
+        outfile: path.join(piArtworkDir, "index.js")
+    });
+
     fs.copyFileSync(path.join(rootDir, "src", "pi", "lyrics.html"), path.join(piLyricsDir, "index.html"));
     fs.copyFileSync(path.join(rootDir, "src", "pi", "knob.html"), path.join(piKnobDir, "index.html"));
+    fs.copyFileSync(path.join(rootDir, "src", "pi", "artwork.html"), path.join(piArtworkDir, "index.html"));
     fs.copyFileSync(path.join(rootDir, "src", "pi", "style.css"), path.join(piLyricsDir, "style.css"));
     fs.copyFileSync(path.join(rootDir, "src", "pi", "style.css"), path.join(piKnobDir, "style.css"));
+    fs.copyFileSync(path.join(rootDir, "src", "pi", "style.css"), path.join(piArtworkDir, "style.css"));
 
     const copyDir = (relSrc, relDest) => {
         const src = path.join(rootDir, relSrc);

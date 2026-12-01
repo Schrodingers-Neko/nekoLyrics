@@ -18,13 +18,14 @@ import {
     type ParsedLrc
 } from "../lyrics/lyricsParser.js";
 import { MetadataCleaner } from "../lyrics/metadataCleaner.js";
-import { MediaBridgeService, type MediaEvent } from "../media/mediaBridge.js";
+import { MediaBridgeService, type MacArtworkUpdate, type MediaEvent } from "../media/mediaBridge.js";
 import {
     OpenLyricsClient,
     type OpenLyricsLine,
     type OpenLyricsSnapshot
 } from "../media/openLyricsClient.js";
 import { PlaybackClock } from "../media/playbackClock.js";
+import { parseImageDimensions } from "../render/imageDimensions.js";
 import { Plugins, log } from "../sdk/plugin.js";
 
 const SEARCH_COOLDOWN_MS = 5000;
@@ -35,6 +36,27 @@ export type DisplayFrame =
     | { kind: "toast"; line1: string; line2: string }
     | { kind: "status"; line1: string; line2: string }
     | { kind: "lyrics"; current: string; next: string };
+
+export interface ActiveArtwork {
+    id: string;
+    data: Buffer;
+    mimeType: string;
+    width: number;
+    height: number;
+    source: "openlyrics" | "smtc";
+}
+
+function computeOpenLyricsLyricsKey(snap: OpenLyricsSnapshot): string {
+    const firstLineTs = snap.lyrics?.lines?.[0]?.time_seconds ?? "";
+    const len = snap.lyrics?.lines?.length ?? 0;
+    const plainLen = snap.lyrics?.plain_text?.length ?? 0;
+    return `${snap.track_id ?? ""}:${snap.lyrics?.status ?? ""}:${snap.lyrics?.reason ?? ""}:${snap.display?.furigana_enabled ? 1 : 0}:${len}:${firstLineTs}:${plainLen}`;
+}
+
+function computeOpenLyricsArtworkKey(snap: OpenLyricsSnapshot): string {
+    if (!snap.artwork) return `${snap.track_id ?? ""}:legacy`;
+    return `${snap.track_id ?? ""}:${snap.artwork.available ? 1 : 0}:${snap.artwork.revision}:${snap.artwork.hash ?? ""}`;
+}
 
 interface ActiveTrack {
     name: string;
@@ -47,6 +69,7 @@ interface ActiveTrack {
 
 export class LyricsSessionService extends EventEmitter {
     private readonly consumers = new Set<string>();
+    private readonly artworkConsumers = new Set<string>();
     private readonly mediaBridge: MediaBridgeService;
     private readonly clock: PlaybackClock;
     private readonly cache: LyricsCache;
@@ -57,8 +80,13 @@ export class LyricsSessionService extends EventEmitter {
     private pluginDir = "";
     private globalSettings: GlobalSettings = normalizeGlobalSettings();
     private lastSmtcEvent: MediaEvent | null = null;
+    private lastSmtcTrackKey = "";
+    private lastSmtcArtwork: ActiveArtwork | null = null;
     private activeProvider: "smtc" | "openlyrics" | "none" = "none";
     private openLyricsTrackKey = "";
+    private openLyricsArtworkKey = "";
+    private currentArtwork: ActiveArtwork | null = null;
+    private artworkGeneration = 0;
 
     private currentTrack: ActiveTrack | null = null;
     private parsedLrc: ParsedLrc | null = null;
@@ -98,7 +126,52 @@ export class LyricsSessionService extends EventEmitter {
 
         this.mediaBridge.on("update", (event: MediaEvent) => {
             this.lastSmtcEvent = event;
+            const trackName = event.title || event.album || event.artist;
+            const smtcTrackKey = trackName
+                ? `${event.title}\0${event.artist}\0${event.album}\0${event.bundleIdentifier}`
+                : "";
+            if (smtcTrackKey !== this.lastSmtcTrackKey) {
+                this.lastSmtcTrackKey = smtcTrackKey;
+                this.lastSmtcArtwork = null;
+            }
+            if (event.artwork) {
+                const dims = parseImageDimensions(event.artwork.data);
+                this.lastSmtcArtwork = {
+                    id: event.artwork.id,
+                    data: event.artwork.data,
+                    mimeType: event.artwork.mimeType,
+                    width: dims?.width ?? 0,
+                    height: dims?.height ?? 0,
+                    source: "smtc"
+                };
+            } else if (event.artwork === null) {
+                this.lastSmtcArtwork = null;
+            }
             this.recomputeActiveSource();
+        });
+
+        this.mediaBridge.on("artwork", (update: MacArtworkUpdate) => {
+            if (!update.trackKey || update.trackKey !== this.lastSmtcTrackKey) {
+                return;
+            }
+            if (update.artwork) {
+                const dims = parseImageDimensions(update.artwork.data);
+                this.lastSmtcArtwork = {
+                    id: update.artwork.id,
+                    data: update.artwork.data,
+                    mimeType: update.artwork.mimeType,
+                    width: dims?.width ?? 0,
+                    height: dims?.height ?? 0,
+                    source: "smtc"
+                };
+            } else {
+                this.lastSmtcArtwork = null;
+            }
+            if (this.activeProvider === "smtc" && this.artworkConsumers.size > 0) {
+                if (this.setCurrentArtwork(this.lastSmtcArtwork)) {
+                    this.emitChange();
+                }
+            }
         });
 
         this.openLyrics.on("snapshot", () => {
@@ -115,16 +188,33 @@ export class LyricsSessionService extends EventEmitter {
         });
     }
 
-    public addConsumer(context: string, pluginDir: string): void {
+    public addConsumer(context: string, pluginDir: string, options?: { artwork?: boolean }): void {
         this.pluginDir = pluginDir;
+        const prevArtworkCount = this.artworkConsumers.size;
         this.consumers.add(context);
+        if (options?.artwork) {
+            this.artworkConsumers.add(context);
+        }
+        const hasArtwork = this.artworkConsumers.size > 0;
+        this.mediaBridge.setArtworkEnabled?.(hasArtwork);
         this.mediaBridge.start(pluginDir);
         this.syncOpenLyricsLifecycle();
         this.recomputeActiveSource();
+        if (prevArtworkCount === 0 && hasArtwork && this.activeProvider === "openlyrics") {
+            void this.syncOpenLyricsArtwork(this.openLyrics.getSnapshot(), true);
+        }
     }
 
     public removeConsumer(context: string): void {
         this.consumers.delete(context);
+        this.artworkConsumers.delete(context);
+        const hasArtwork = this.artworkConsumers.size > 0;
+        this.mediaBridge.setArtworkEnabled?.(hasArtwork);
+        if (!hasArtwork) {
+            this.artworkGeneration++;
+            this.openLyricsArtworkKey = "";
+            this.setCurrentArtwork(null);
+        }
         if (this.consumers.size === 0) {
             this.clearCooldownTimer();
             this.mediaBridge.stop();
@@ -223,8 +313,24 @@ export class LyricsSessionService extends EventEmitter {
         return { title: this.currentTrack.name, artist: this.currentTrack.author };
     }
 
+    private setCurrentArtwork(next: ActiveArtwork | null): boolean {
+        const prev = this.currentArtwork;
+        if (
+            prev?.id === next?.id &&
+            prev?.source === next?.source &&
+            (prev === null) === (next === null)
+        ) {
+            return false;
+        }
+        this.currentArtwork = next;
+        this.emitArtworkChange();
+        return true;
+    }
+
     private resetTrackState(): void {
         this.selectionGeneration++;
+        this.artworkGeneration++;
+        this.openLyricsArtworkKey = "";
         this.parsedLrc = null;
         this.lastRawLrc = null;
         this.lastOpenLyricsLines = null;
@@ -236,6 +342,7 @@ export class LyricsSessionService extends EventEmitter {
         this.isSearching = false;
         this.offsetMs = 0;
         this.offsetToastUntilPerfMs = 0;
+        this.setCurrentArtwork(null);
         this.clearCooldownTimer();
     }
 
@@ -298,8 +405,10 @@ export class LyricsSessionService extends EventEmitter {
                 this.currentTrack.author !== (track.artist || "") ||
                 Math.abs(this.currentTrack.durationSec - durationSec) > 1.5;
 
-            const nextOlKey = `${snap.track_id ?? ""}:${snap.revision}`;
+            const nextOlKey = computeOpenLyricsLyricsKey(snap);
             const revisionChanged = nextOlKey !== this.openLyricsTrackKey;
+            const nextArtKey = computeOpenLyricsArtworkKey(snap);
+            const artKeyChanged = nextArtKey !== this.openLyricsArtworkKey;
 
             if (trackChanged) {
                 this.currentTrack = {
@@ -323,6 +432,7 @@ export class LyricsSessionService extends EventEmitter {
 
             this.activeProvider = "openlyrics";
             this.openLyricsTrackKey = nextOlKey;
+            this.openLyricsArtworkKey = nextArtKey;
             this.hasMedia = true;
             this.playing = nextPlaying;
 
@@ -336,6 +446,10 @@ export class LyricsSessionService extends EventEmitter {
                     startedResolve = true;
                     void this.resolveTrackLyrics(false, true);
                 }
+            }
+
+            if (this.artworkConsumers.size > 0 && (trackChanged || artKeyChanged || uiChanged)) {
+                void this.syncOpenLyricsArtwork(snap, trackChanged);
             }
 
             if (uiChanged) {
@@ -363,15 +477,9 @@ export class LyricsSessionService extends EventEmitter {
             this.currentTrack.author !== event.artist ||
             Math.abs(this.currentTrack.durationSec - durationSec) > 1.5;
 
-        const uiChanged =
-            trackChanged ||
-            this.playing !== event.playing ||
-            !this.hasMedia ||
-            this.activeProvider !== "smtc" ||
-            this.currentTrack?.bundleIdentifier !== event.bundleIdentifier;
-
         this.activeProvider = "smtc";
         this.openLyricsTrackKey = "";
+        this.openLyricsArtworkKey = "";
         this.hasMedia = true;
         this.playing = event.playing;
 
@@ -391,10 +499,104 @@ export class LyricsSessionService extends EventEmitter {
             void this.resolveTrackLyrics(false);
         }
 
+        const artChanged = this.artworkConsumers.size > 0
+            ? this.setCurrentArtwork(this.lastSmtcArtwork)
+            : false;
+
+        const uiChanged =
+            trackChanged ||
+            artChanged ||
+            this.playing !== event.playing ||
+            !this.hasMedia ||
+            this.currentTrack?.bundleIdentifier !== event.bundleIdentifier;
+
         if (uiChanged) {
             this.emitChange();
         }
         return startedResolve;
+    }
+
+    private async syncOpenLyricsArtwork(snap: OpenLyricsSnapshot | null, force: boolean): Promise<void> {
+        if (this.artworkConsumers.size === 0 || this.activeProvider !== "openlyrics") return;
+        if (!snap?.track || snap.playback.state === "stopped") {
+            if (this.setCurrentArtwork(null)) {
+                this.emitChange();
+            }
+            return;
+        }
+
+        // Fallback if talking to an older OpenLyrics component without /v1/album-art.
+        if (snap.artwork === undefined) {
+            const smtcFoo = this.lastSmtcEvent?.bundleIdentifier.toLowerCase().includes("foobar2000")
+                ? this.lastSmtcArtwork
+                : null;
+            if (this.setCurrentArtwork(smtcFoo)) {
+                this.emitChange();
+            }
+            return;
+        }
+
+        if (!snap.artwork || !snap.artwork.available) {
+            if (this.setCurrentArtwork(null)) {
+                this.emitChange();
+            }
+            return;
+        }
+
+        const hash = snap.artwork.hash || `${snap.track_id ?? ""}:${snap.artwork.revision}`;
+        if (!force && this.currentArtwork?.source === "openlyrics" && this.currentArtwork.id === hash) {
+            return;
+        }
+
+        const gen = ++this.artworkGeneration;
+        const expectedTrackId = snap.track_id ?? "";
+        const fetched = typeof this.openLyrics.fetchArtwork === "function"
+            ? await this.openLyrics.fetchArtwork(256)
+            : null;
+        if (
+            gen !== this.artworkGeneration ||
+            this.activeProvider !== "openlyrics" ||
+            this.artworkConsumers.size === 0 ||
+            (this.openLyrics.getSnapshot()?.track_id ?? "") !== expectedTrackId
+        ) {
+            return;
+        }
+
+        if (fetched) {
+            const artChanged = this.setCurrentArtwork({
+                id: fetched.hash || hash,
+                data: fetched.data,
+                mimeType: fetched.mimeType,
+                width: fetched.width,
+                height: fetched.height,
+                source: "openlyrics"
+            });
+            if (artChanged) {
+                this.emitChange();
+            }
+        } else if (!this.openLyrics.getSnapshot()?.artwork?.available) {
+            if (this.setCurrentArtwork(null)) {
+                this.emitChange();
+            }
+        }
+    }
+
+    public async refreshArtwork(): Promise<void> {
+        if (this.artworkConsumers.size === 0 || !this.hasMedia) return;
+        if (this.activeProvider === "openlyrics") {
+            this.openLyricsArtworkKey = "";
+            await this.syncOpenLyricsArtwork(this.openLyrics.getSnapshot(), true);
+        } else if (this.activeProvider === "smtc") {
+            this.mediaBridge.refreshArtwork?.();
+        }
+    }
+
+    public getArtworkState(): { hasMedia: boolean; playing: boolean; artwork: ActiveArtwork | null } {
+        return {
+            hasMedia: this.hasMedia,
+            playing: this.playing,
+            artwork: this.currentArtwork
+        };
     }
 
     private async resolveTrackLyrics(forceRefresh: boolean, openLyricsRevisionRefresh = false): Promise<void> {
@@ -895,7 +1097,11 @@ export class LyricsSessionService extends EventEmitter {
             openLyricsBaseUrl: this.globalSettings.openLyrics.baseUrl,
             openLyricsHasToken: Boolean(this.globalSettings.openLyrics.token.trim()),
             openLyricsStatus: olStatus.status,
-            openLyricsError: olStatus.error
+            openLyricsError: olStatus.error,
+            artworkAvailable: Boolean(this.currentArtwork),
+            artworkWidth: this.currentArtwork?.width ?? 0,
+            artworkHeight: this.currentArtwork?.height ?? 0,
+            artworkSource: this.currentArtwork?.source ?? null
         };
     }
 
@@ -956,6 +1162,10 @@ export class LyricsSessionService extends EventEmitter {
 
     private emitChange(): void {
         this.emit("change");
+    }
+
+    private emitArtworkChange(): void {
+        this.emit("artworkChange");
     }
 
     public getPluginDir(): string {

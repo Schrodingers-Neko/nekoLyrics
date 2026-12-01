@@ -49,7 +49,7 @@ jobs:
           done
 
       - name: Upload macOS bridge artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: macos-bridge
           path: ${{ runner.temp }}/macos-bridge
@@ -62,25 +62,24 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: "npm"
-
-      - name: Setup MSVC x64 toolchain
-        uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: x64
 
       - name: Build Windows SMTC Bridge
         shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          cmake -S windows-bridge-src -B windows-bridge-src/build -G Ninja -DCMAKE_BUILD_TYPE=Release
-          cmake --build windows-bridge-src/build
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vsPath) { throw "Visual Studio C++ x64 build tools not found" }
+          $vcvars = Join-Path $vsPath "VC\Auxiliary\Build\vcvars64.bat"
+          cmd /c "`"$vcvars`" && cmake -S windows-bridge-src -B windows-bridge-src/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build windows-bridge-src/build"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item windows-bridge-src\build\MediaBridge.exe plugin\bin\MediaBridge.exe -Force
           $null | .\plugin\bin\MediaBridge.exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -101,7 +100,7 @@ jobs:
         run: npm test
 
       - name: Download macOS bridge artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: macos-bridge
           path: macos-bridge-artifact
@@ -138,7 +137,7 @@ jobs:
         run: npm run package
 
       - name: Upload packaged plugin artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: com.neko.streamdock.nekolyrics.sdPlugin
           path: release/com.neko.streamdock.nekolyrics.sdPlugin

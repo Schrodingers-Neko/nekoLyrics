@@ -10,6 +10,10 @@
     "Name": "Έλεγχος Στίχων Νιάου",
     "Tooltip": "Ρύθμιση μετατόπισης και λειτουργίας με περιστροφικό κουμπί"
   },
+  "com.neko.streamdock.nekolyrics.artwork": {
+    "Name": "Εξώφυλλο Νιάου",
+    "Tooltip": "Εμφάνιση εξωφύλλου του τρέχοντος κομματιού στα πλήκτρα LCD"
+  },
   "Localization": {
     "No media playing": "Δεν παίζει πολυμέσο",
     "No lyrics available": "Δεν υπάρχουν στίχοι",
@@ -64,6 +68,23 @@
     "Disconnected": "Αποσυνδεδεμένο",
     "Unauthorized": "Μη εξουσιοδοτημένο",
     "Disabled": "Απενεργοποιημένο",
-    "Show lyrics when paused": "Συνέχιση εμφάνισης στίχων στην παύση"
+    "Show lyrics when paused": "Συνέχιση εμφάνισης στίχων στην παύση",
+    "Refresh Artwork": "Ανανέωση εξωφύλλου",
+    "No artwork": "Χωρίς εξώφυλλο",
+    "Artwork Style": "Στυλ εμφάνισης",
+    "Cover Rounded Square": "Κάλυψη (Στρογγυλεμένο τετράγωνο)",
+    "Cover Square": "Κάλυψη (Τετράγωνο)",
+    "Cover Circle": "Κάλυψη (Κύκλος)",
+    "Contain Fit": "Προσαρμογή (Πλήρης εικόνα)",
+    "Rotate Artwork": "Περιστροφή κατά την αναπαραγωγή",
+    "Artwork Opacity": "Αδιαφάνεια",
+    "When Paused": "Σε παύση",
+    "Dim Artwork": "Σκοτείνιασμα + εικονίδιο παύσης",
+    "Keep Showing": "Συνέχιση εμφάνισης",
+    "Hide": "Απόκρυψη",
+    "Paused Opacity": "Αδιαφάνεια σε παύση",
+    "Idle Placeholder": "Εμφάνιση συμβόλου σε αδράνεια",
+    "Do Nothing": "Καμία ενέργεια",
+    "Enable OpenLyrics Source": "Ενεργοποίηση πηγής OpenLyrics"
   }
 }

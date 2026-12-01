@@ -10,6 +10,10 @@
     "Name": "Sterowanie Tekstem Miau",
     "Tooltip": "Dostosuj przesunięcie i tryb pokrętłem"
   },
+  "com.neko.streamdock.nekolyrics.artwork": {
+    "Name": "Okładka Miau",
+    "Tooltip": "Wyświetlaj okładkę bieżącego utworu na klawiszach LCD"
+  },
   "Localization": {
     "No media playing": "Brak odtwarzania",
     "No lyrics available": "Brak tekstu piosenki",
@@ -64,6 +68,23 @@
     "Disconnected": "Rozłączono",
     "Unauthorized": "Brak autoryzacji",
     "Disabled": "Wyłączono",
-    "Show lyrics when paused": "Wyświetlaj tekst po wstrzymaniu"
+    "Show lyrics when paused": "Wyświetlaj tekst po wstrzymaniu",
+    "Refresh Artwork": "Odśwież okładkę",
+    "No artwork": "Brak okładki",
+    "Artwork Style": "Styl wyświetlania",
+    "Cover Rounded Square": "Wypełnij (Zaokrąglony kwadrat)",
+    "Cover Square": "Wypełnij (Kwadrat)",
+    "Cover Circle": "Wypełnij (Koło)",
+    "Contain Fit": "Dopasuj (Cały obraz)",
+    "Rotate Artwork": "Obracaj podczas odtwarzania",
+    "Artwork Opacity": "Krycie",
+    "When Paused": "Gdy wstrzymano",
+    "Dim Artwork": "Przyciemnij + ikona pauzy",
+    "Keep Showing": "Wyświetlaj nadal",
+    "Hide": "Ukryj",
+    "Paused Opacity": "Krycie podczas pauzy",
+    "Idle Placeholder": "Pokaż ikonę w bezczynności",
+    "Do Nothing": "Brak akcji",
+    "Enable OpenLyrics Source": "Włącz źródło OpenLyrics"
   }
 }

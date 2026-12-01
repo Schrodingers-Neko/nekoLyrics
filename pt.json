@@ -10,6 +10,10 @@
     "Name": "Controle de Letras Miau",
     "Tooltip": "Ajustar deslocamento e modo com o botão giratório"
   },
+  "com.neko.streamdock.nekolyrics.artwork": {
+    "Name": "Capa Miau",
+    "Tooltip": "Exibir a capa da faixa atual nas teclas LCD"
+  },
   "Localization": {
     "No media playing": "Nenhuma mídia em reprodução",
     "No lyrics available": "Nenhuma letra disponível",
@@ -64,6 +68,23 @@
     "Disconnected": "Desconectado",
     "Unauthorized": "Não autorizado",
     "Disabled": "Desativado",
-    "Show lyrics when paused": "Continuar exibindo a letra ao pausar"
+    "Show lyrics when paused": "Continuar exibindo a letra ao pausar",
+    "Refresh Artwork": "Atualizar capa",
+    "No artwork": "Sem capa",
+    "Artwork Style": "Estilo de exibição",
+    "Cover Rounded Square": "Preencher (Quadrado arredondado)",
+    "Cover Square": "Preencher (Quadrado)",
+    "Cover Circle": "Preencher (Círculo)",
+    "Contain Fit": "Ajustar (Imagem inteira)",
+    "Rotate Artwork": "Girar ao reproduzir",
+    "Artwork Opacity": "Opacidade",
+    "When Paused": "Em pausa",
+    "Dim Artwork": "Escurecer + ícone de pausa",
+    "Keep Showing": "Continuar exibindo",
+    "Hide": "Ocultar",
+    "Paused Opacity": "Opacidade em pausa",
+    "Idle Placeholder": "Mostrar marcador quando ocioso",
+    "Do Nothing": "Não fazer nada",
+    "Enable OpenLyrics Source": "Ativar fonte OpenLyrics"
   }
 }

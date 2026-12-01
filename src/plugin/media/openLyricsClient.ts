@@ -3,6 +3,7 @@ import {
     DEFAULT_OPENLYRICS_URL,
     type OpenLyricsConnectionState
 } from "../../shared/types.js";
+import { parseImageDimensions } from "../render/imageDimensions.js";
 
 export interface OpenLyricsTrack {
     artist: string;
@@ -51,9 +52,28 @@ export interface OpenLyricsPlaybackEnvelope {
     playback: OpenLyricsPlayback;
 }
 
+export interface OpenLyricsArtworkMetadata {
+    available: boolean;
+    revision: number;
+    mime_type: string | null;
+    width: number | null;
+    height: number | null;
+    byte_length: number;
+    hash: string | null;
+}
+
+export interface OpenLyricsArtworkResult {
+    data: Buffer;
+    mimeType: string;
+    hash: string;
+    width: number;
+    height: number;
+}
+
 export interface OpenLyricsSnapshot extends OpenLyricsPlaybackEnvelope {
     track: OpenLyricsTrack | null;
     lyrics: OpenLyricsLyrics | null;
+    artwork?: OpenLyricsArtworkMetadata | null;
     display?: {
         furigana_enabled?: boolean;
     };
@@ -314,6 +334,42 @@ export class OpenLyricsClient extends EventEmitter {
         this.clockOffsetMs = best.offset;
         this.clockInstance = best.instance;
         return true;
+    }
+
+    public async fetchArtwork(maxSize = 256, parentSignal?: AbortSignal): Promise<OpenLyricsArtworkResult | null> {
+        if (!this.shouldRun || !this.baseUrl || !this.token) {
+            return null;
+        }
+        const bounded = Math.max(64, Math.min(512, Math.round(maxSize)));
+        const { signal, cleanup } = createLinkedAbort(parentSignal, REQUEST_TIMEOUT_MS);
+        try {
+            const res = await this.fetchFn(`${this.baseUrl}/v1/album-art?format=png&max_size=${bounded}`, {
+                headers: {
+                    Authorization: `Bearer ${this.token}`,
+                    "Cache-Control": "no-store"
+                },
+                signal
+            });
+            if (res.status === 204 || !res.ok) {
+                return null;
+            }
+            const data = Buffer.from(await res.arrayBuffer());
+            if (data.length === 0) return null;
+            const dims = parseImageDimensions(data);
+            const mimeType = res.headers.get("Content-Type")?.split(";")[0]?.trim() || "image/png";
+            const etag = (res.headers.get("ETag") || "").replace(/"/g, "").trim();
+            return {
+                data,
+                mimeType,
+                hash: etag || this.snapshot?.artwork?.hash || "",
+                width: dims?.width ?? this.snapshot?.artwork?.width ?? 0,
+                height: dims?.height ?? this.snapshot?.artwork?.height ?? 0
+            };
+        } catch {
+            return null;
+        } finally {
+            cleanup();
+        }
     }
 
     public accept(sample: OpenLyricsSnapshot | OpenLyricsPlaybackEnvelope, playbackOnly = false): boolean {

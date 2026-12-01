@@ -10,6 +10,10 @@
     "Name": "歌词控制喵",
     "Tooltip": "使用旋钮调整歌词时间偏移与显示模式"
   },
+  "com.neko.streamdock.nekolyrics.artwork": {
+    "Name": "专辑封面喵",
+    "Tooltip": "在 LCD 按键上实时显示当前歌曲专辑封面"
+  },
   "Localization": {
     "No media playing": "暂无播放媒体",
     "No lyrics available": "暂无歌词",
@@ -64,6 +68,23 @@
     "Disconnected": "未连接",
     "Unauthorized": "令牌无效 (401)",
     "Disabled": "未启用",
-    "Show lyrics when paused": "暂停时保持显示当前歌词"
+    "Show lyrics when paused": "暂停时保持显示当前歌词",
+    "Refresh Artwork": "刷新封面",
+    "No artwork": "暂无封面",
+    "Artwork Style": "显示样式",
+    "Cover Rounded Square": "填充（圆角矩形）",
+    "Cover Square": "填充（方形）",
+    "Cover Circle": "填充（圆形）",
+    "Contain Fit": "完整适应（留黑边）",
+    "Rotate Artwork": "播放时旋转",
+    "Artwork Opacity": "封面不透明度",
+    "When Paused": "暂停时",
+    "Dim Artwork": "变暗并显示暂停图标",
+    "Keep Showing": "保持显示",
+    "Hide": "隐藏",
+    "Paused Opacity": "暂停时不透明度",
+    "Idle Placeholder": "空闲或无封面时显示占位图标",
+    "Do Nothing": "无动作",
+    "Enable OpenLyrics Source": "启用 OpenLyrics 来源"
   }
 }

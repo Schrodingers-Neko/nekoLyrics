@@ -9,7 +9,8 @@ const EXTRA_LOCALES = ["ar"];
 const ALL_LOCALES = [...REQUIRED_LOCALES, ...EXTRA_LOCALES];
 const REQUIRED_ACTION_UUIDS = [
     "com.neko.streamdock.nekolyrics.lyrics",
-    "com.neko.streamdock.nekolyrics.knob"
+    "com.neko.streamdock.nekolyrics.knob",
+    "com.neko.streamdock.nekolyrics.artwork"
 ];
 
 export function validateLocales(rootDir = process.cwd()) {

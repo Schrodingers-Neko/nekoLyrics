@@ -10,6 +10,10 @@
     "Name": "Lyrics Control Meow",
     "Tooltip": "Adjust lyric offset and mode with a rotary knob"
   },
+  "com.neko.streamdock.nekolyrics.artwork": {
+    "Name": "Album Artwork Meow",
+    "Tooltip": "Display current track album artwork on LCD keys"
+  },
   "Localization": {
     "No media playing": "No media playing",
     "No lyrics available": "No lyrics available",
@@ -64,6 +68,23 @@
     "Disconnected": "Disconnected",
     "Unauthorized": "Unauthorized",
     "Disabled": "Disabled",
-    "Show lyrics when paused": "Keep showing lyrics when paused"
+    "Show lyrics when paused": "Keep showing lyrics when paused",
+    "Refresh Artwork": "Refresh Artwork",
+    "No artwork": "No artwork",
+    "Artwork Style": "Display Style",
+    "Cover Rounded Square": "Cover (Rounded Square)",
+    "Cover Square": "Cover (Square)",
+    "Cover Circle": "Cover (Circle)",
+    "Contain Fit": "Contain (Full Image)",
+    "Rotate Artwork": "Rotate while playing",
+    "Artwork Opacity": "Artwork Opacity",
+    "When Paused": "When Paused",
+    "Dim Artwork": "Dim + Pause Icon",
+    "Keep Showing": "Keep Showing",
+    "Hide": "Hide",
+    "Paused Opacity": "Paused Opacity",
+    "Idle Placeholder": "Show placeholder when idle",
+    "Do Nothing": "Do Nothing",
+    "Enable OpenLyrics Source": "Enable OpenLyrics source"
   }
 }

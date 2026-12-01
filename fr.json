@@ -10,6 +10,10 @@
     "Name": "Contrôle Paroles Miaou",
     "Tooltip": "Ajuster le décalage et le mode via le bouton rotatif"
   },
+  "com.neko.streamdock.nekolyrics.artwork": {
+    "Name": "Pochette Miaou",
+    "Tooltip": "Afficher la pochette du titre en cours sur les touches LCD"
+  },
   "Localization": {
     "No media playing": "Aucun média en lecture",
     "No lyrics available": "Pas de paroles disponibles",
@@ -64,6 +68,23 @@
     "Disconnected": "Déconnecté",
     "Unauthorized": "Non autorisé",
     "Disabled": "Désactivé",
-    "Show lyrics when paused": "Afficher les paroles en pause"
+    "Show lyrics when paused": "Afficher les paroles en pause",
+    "Refresh Artwork": "Actualiser la pochette",
+    "No artwork": "Aucune pochette",
+    "Artwork Style": "Style d'affichage",
+    "Cover Rounded Square": "Remplir (Carré arrondi)",
+    "Cover Square": "Remplir (Carré)",
+    "Cover Circle": "Remplir (Cercle)",
+    "Contain Fit": "Ajuster (Image entière)",
+    "Rotate Artwork": "Pivoter pendant la lecture",
+    "Artwork Opacity": "Opacité",
+    "When Paused": "En pause",
+    "Dim Artwork": "Assombrir + icône pause",
+    "Keep Showing": "Continuer d'afficher",
+    "Hide": "Masquer",
+    "Paused Opacity": "Opacité en pause",
+    "Idle Placeholder": "Afficher l'icône d'attente",
+    "Do Nothing": "Ne rien faire",
+    "Enable OpenLyrics Source": "Activer la source OpenLyrics"
   }
 }

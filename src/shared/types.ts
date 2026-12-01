@@ -6,6 +6,12 @@ export type ColorMode = "center" | "split";
 
 export type PressAction = "cycleMode" | "nextCandidate" | "resetOffset" | "toggleInstrumental";
 
+export type ArtworkStyle = "cover-rounded" | "cover-square" | "cover-circle" | "contain";
+
+export type ArtworkPausedBehavior = "dim" | "show" | "hide";
+
+export type ArtworkPressAction = "refreshArtwork" | "none" | "cycleMode" | "toggleInstrumental";
+
 export type OnlineLyricSource = "lrclib" | "netease" | "qqmusic";
 
 export type LyricSource = "openlyrics" | OnlineLyricSource;
@@ -40,6 +46,16 @@ export interface LyricsActionSettings {
 export interface KnobActionSettings {
     stepMs: number;
     pressAction: PressAction;
+}
+
+export interface ArtworkActionSettings {
+    artworkStyle: ArtworkStyle;
+    rotateArtwork: boolean;
+    artworkOpacity: number;
+    pausedBehavior: ArtworkPausedBehavior;
+    pausedOpacity: number;
+    showIdlePlaceholder: boolean;
+    pressAction: ArtworkPressAction;
 }
 
 export interface GlobalSettings {
@@ -81,6 +97,10 @@ export interface TrackStatusPayload {
     openLyricsHasToken: boolean;
     openLyricsStatus: OpenLyricsConnectionState;
     openLyricsError: string;
+    artworkAvailable: boolean;
+    artworkWidth: number;
+    artworkHeight: number;
+    artworkSource: "openlyrics" | "smtc" | null;
 }
 
 export type PiToPluginMessage =
@@ -96,7 +116,8 @@ export type PiToPluginMessage =
     | { type: "setSourceConfig"; sourcePriority: LyricSource[]; enabledSources: Record<LyricSource, boolean> }
     | { type: "setVariantPreference"; variantPreference: LyricVariantPreference }
     | { type: "setOpenLyricsConfig"; baseUrl: string; token?: string; clearToken?: boolean; enabled?: boolean }
-    | { type: "testOpenLyricsConnection"; baseUrl: string; token?: string };
+    | { type: "testOpenLyricsConnection"; baseUrl: string; token?: string }
+    | { type: "refreshArtwork" };
 
 export type PluginToPiMessage =
     | { type: "fonts"; fonts: string[] }
@@ -116,6 +137,16 @@ export const DEFAULT_LYRICS_SETTINGS: LyricsActionSettings = {
 export const DEFAULT_KNOB_SETTINGS: KnobActionSettings = {
     stepMs: 100,
     pressAction: "cycleMode"
+};
+
+export const DEFAULT_ARTWORK_SETTINGS: ArtworkActionSettings = {
+    artworkStyle: "cover-rounded",
+    rotateArtwork: false,
+    artworkOpacity: 100,
+    pausedBehavior: "dim",
+    pausedOpacity: 50,
+    showIdlePlaceholder: true,
+    pressAction: "refreshArtwork"
 };
 
 export const DEFAULT_OPENLYRICS_URL = "http://127.0.0.1:27636";

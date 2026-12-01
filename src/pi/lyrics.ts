@@ -1,17 +1,16 @@
 import {
     ALL_LYRIC_SOURCES,
-    DEFAULT_OPENLYRICS_URL,
     type ColorMode,
     type DisplayMode,
     type LyricSource,
     type LyricVariantPreference,
     type LyricsActionSettings,
-    type OpenLyricsConnectionState,
     type PluginToPiMessage,
     type PressAction,
     type TrackStatusPayload
 } from "../shared/types.js";
 import { SdpiClient } from "./sdpi.js";
+import { bindSharedGlobalControls, type GlobalControlsController } from "./sharedGlobalControls.js";
 
 const SOURCE_LABELS: Record<LyricSource, string> = {
     openlyrics: "OpenLyrics (foobar2000)",
@@ -46,19 +45,10 @@ const offsetInput = document.getElementById("offsetValue") as HTMLInputElement;
 const pressActionSelect = document.getElementById("pressAction") as HTMLSelectElement;
 
 const sourcePriorityList = document.getElementById("sourcePriorityList") as HTMLElement;
-const openLyricsBadgeEl = document.getElementById("openLyricsBadge") as HTMLElement;
-const openLyricsUrlInput = document.getElementById("openLyricsUrl") as HTMLInputElement;
-const openLyricsTokenInput = document.getElementById("openLyricsToken") as HTMLInputElement;
-const saveOpenLyricsBtn = document.getElementById("saveOpenLyricsBtn") as HTMLButtonElement;
-const testOpenLyricsBtn = document.getElementById("testOpenLyricsBtn") as HTMLButtonElement;
-const clearOpenLyricsTokenBtn = document.getElementById("clearOpenLyricsTokenBtn") as HTMLButtonElement;
-const openLyricsTestHint = document.getElementById("openLyricsTestHint") as HTMLElement;
-
-const ignoreCurrentBtn = document.getElementById("ignoreCurrentBtn") as HTMLButtonElement;
-const ignoredAppsList = document.getElementById("ignoredAppsList") as HTMLElement;
 
 let availableFonts: string[] = [];
 let latestState: TrackStatusPayload | null = null;
+let sharedGlobalControls: GlobalControlsController | null = null;
 
 function renderFonts(selectedFont: string): void {
     const fonts = availableFonts.length > 0 ? availableFonts : ["Arial"];
@@ -165,61 +155,6 @@ function renderSourcePriority(
     });
 }
 
-function renderOpenLyricsBadge(status: OpenLyricsConnectionState, error: string): void {
-    openLyricsBadgeEl.className = "badge";
-    switch (status) {
-        case "connected":
-            openLyricsBadgeEl.classList.add("connected");
-            openLyricsBadgeEl.textContent = client.t("Connected", "Connected");
-            break;
-        case "connecting":
-            openLyricsBadgeEl.textContent = client.t("Connecting...", "Connecting...");
-            break;
-        case "unauthorized":
-            openLyricsBadgeEl.classList.add("error");
-            openLyricsBadgeEl.textContent = client.t("Unauthorized", "Unauthorized");
-            break;
-        case "error":
-            openLyricsBadgeEl.classList.add("error");
-            openLyricsBadgeEl.textContent = error || client.t("Disconnected", "Disconnected");
-            break;
-        default:
-            openLyricsBadgeEl.textContent = client.t("Disabled", "Disabled");
-            break;
-    }
-}
-
-function renderIgnoredApps(apps: string[]): void {
-    ignoredAppsList.innerHTML = "";
-    if (apps.length === 0) {
-        const empty = document.createElement("span");
-        empty.className = "hint";
-        empty.textContent = client.t("No ignored apps", "No ignored apps");
-        ignoredAppsList.appendChild(empty);
-        return;
-    }
-
-    for (const app of apps) {
-        const chip = document.createElement("span");
-        chip.className = "chip";
-
-        const label = document.createElement("span");
-        label.textContent = app;
-
-        const removeBtn = document.createElement("button");
-        removeBtn.type = "button";
-        removeBtn.textContent = "×";
-        removeBtn.addEventListener("click", () => {
-            const next = apps.filter((item) => item !== app);
-            client.sendToPlugin({ type: "setIgnoredApps", ignoredApps: next });
-        });
-
-        chip.appendChild(label);
-        chip.appendChild(removeBtn);
-        ignoredAppsList.appendChild(chip);
-    }
-}
-
 function renderState(state: TrackStatusPayload): void {
     latestState = state;
 
@@ -282,23 +217,7 @@ function renderState(state: TrackStatusPayload): void {
 
     variantPreferenceSelect.value = state.variantPreference || "original";
     renderSourcePriority(state.sourcePriority, state.enabledSources);
-
-    if (document.activeElement !== openLyricsUrlInput) {
-        openLyricsUrlInput.value = state.openLyricsBaseUrl || DEFAULT_OPENLYRICS_URL;
-    }
-    openLyricsTokenInput.placeholder = state.openLyricsHasToken
-        ? client.t("Token saved", "Token saved (leave blank to keep)")
-        : "64-char Bearer token";
-    clearOpenLyricsTokenBtn.disabled = !state.openLyricsHasToken;
-    renderOpenLyricsBadge(state.openLyricsStatus, state.openLyricsError);
-
-    const canIgnoreCurrent = Boolean(
-        state.bundleIdentifier &&
-        !state.bundleIdentifier.includes("(OpenLyrics)") &&
-        !state.ignoredApps.some((a) => a.toLowerCase() === state.bundleIdentifier.toLowerCase())
-    );
-    ignoreCurrentBtn.disabled = !canIgnoreCurrent;
-    renderIgnoredApps(state.ignoredApps);
+    sharedGlobalControls?.render(state);
 }
 
 const client = new SdpiClient<LyricsActionSettings>({
@@ -318,16 +237,13 @@ const client = new SdpiClient<LyricsActionSettings>({
             renderFonts(client.getSettings()?.fontFamily || "Arial");
         } else if (msg.type === "state") {
             renderState(msg.state);
-        } else if (msg.type === "openLyricsTestResult") {
-            testOpenLyricsBtn.disabled = false;
-            openLyricsTestHint.classList.remove("hidden");
-            openLyricsTestHint.textContent = msg.ok
-                ? client.t("Connected", "Connected")
-                : `${client.t("Disconnected", "Disconnected")}: ${msg.message}`;
+        } else {
+            sharedGlobalControls?.handleMessage(msg);
         }
     }
 });
 
+sharedGlobalControls = bindSharedGlobalControls(client, () => latestState);
 client.install();
 
 displayModeSelect.addEventListener("change", () => {
@@ -408,45 +324,4 @@ offsetInput.addEventListener("change", () => {
     const offsetMs = Number.isFinite(sec) ? Math.round(sec * 1000) : 0;
     offsetInput.value = (offsetMs / 1000).toFixed(1);
     client.sendToPlugin({ type: "setOffset", offsetMs });
-});
-
-saveOpenLyricsBtn.addEventListener("click", () => {
-    const baseUrl = openLyricsUrlInput.value.trim() || DEFAULT_OPENLYRICS_URL;
-    const token = openLyricsTokenInput.value.trim();
-    openLyricsTokenInput.value = "";
-    openLyricsTestHint.classList.add("hidden");
-    client.sendToPlugin({
-        type: "setOpenLyricsConfig",
-        baseUrl,
-        ...(token ? { token } : {})
-    });
-});
-
-testOpenLyricsBtn.addEventListener("click", () => {
-    testOpenLyricsBtn.disabled = true;
-    openLyricsTestHint.classList.remove("hidden");
-    openLyricsTestHint.textContent = client.t("Connecting...", "Connecting...");
-    const baseUrl = openLyricsUrlInput.value.trim() || DEFAULT_OPENLYRICS_URL;
-    const token = openLyricsTokenInput.value.trim();
-    client.sendToPlugin({
-        type: "testOpenLyricsConnection",
-        baseUrl,
-        ...(token ? { token } : {})
-    });
-});
-
-clearOpenLyricsTokenBtn.addEventListener("click", () => {
-    openLyricsTokenInput.value = "";
-    openLyricsTestHint.classList.add("hidden");
-    client.sendToPlugin({
-        type: "setOpenLyricsConfig",
-        baseUrl: openLyricsUrlInput.value.trim() || DEFAULT_OPENLYRICS_URL,
-        clearToken: true
-    });
-});
-
-ignoreCurrentBtn.addEventListener("click", () => {
-    if (!latestState?.bundleIdentifier) return;
-    const next = [...new Set([...latestState.ignoredApps, latestState.bundleIdentifier])];
-    client.sendToPlugin({ type: "setIgnoredApps", ignoredApps: next });
 });

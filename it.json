@@ -10,6 +10,10 @@
     "Name": "Controllo Testi Miao",
     "Tooltip": "Regola offset e modalità con la manopola"
   },
+  "com.neko.streamdock.nekolyrics.artwork": {
+    "Name": "Copertina Miao",
+    "Tooltip": "Mostra la copertina del brano corrente sui tasti LCD"
+  },
   "Localization": {
     "No media playing": "Nessun media in riproduzione",
     "No lyrics available": "Nessun testo disponibile",
@@ -64,6 +68,23 @@
     "Disconnected": "Disconnesso",
     "Unauthorized": "Non autorizzato",
     "Disabled": "Disabilitato",
-    "Show lyrics when paused": "Mostra il testo anche in pausa"
+    "Show lyrics when paused": "Mostra il testo anche in pausa",
+    "Refresh Artwork": "Aggiorna copertina",
+    "No artwork": "Nessuna copertina",
+    "Artwork Style": "Stile di visualizzazione",
+    "Cover Rounded Square": "Riempi (Quadrato arrotondato)",
+    "Cover Square": "Riempi (Quadrato)",
+    "Cover Circle": "Riempi (Cerchio)",
+    "Contain Fit": "Adatta (Immagine intera)",
+    "Rotate Artwork": "Ruota durante la riproduzione",
+    "Artwork Opacity": "Opacità",
+    "When Paused": "In pausa",
+    "Dim Artwork": "Oscura + icona pausa",
+    "Keep Showing": "Continua a mostrare",
+    "Hide": "Nascondi",
+    "Paused Opacity": "Opacità in pausa",
+    "Idle Placeholder": "Mostra segnaposto in attesa",
+    "Do Nothing": "Nessuna azione",
+    "Enable OpenLyrics Source": "Abilita sorgente OpenLyrics"
   }
 }

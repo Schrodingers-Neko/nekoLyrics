@@ -10,9 +10,11 @@ add_definitions(-D_WIN32_WINNT=0x0A00) # Target Windows 10
 
 add_executable(MediaBridge main.cpp)
 
-# Link Windows Runtime libraries
+# Link Windows Runtime & WIC libraries
 target_link_libraries(MediaBridge PRIVATE
     WindowsApp.lib
+    windowscodecs.lib
+    ole32.lib
 )
 
 # Static CRT (/MT) + size optimization for standalone distribution

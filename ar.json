@@ -10,6 +10,10 @@
     "Name": "التحكم بالكلمات مياو",
     "Tooltip": "تعديل توقيت الكلمات ووضع العرض عبر القرص الدوار"
   },
+  "com.neko.streamdock.nekolyrics.artwork": {
+    "Name": "غلاف الألبوم مياو",
+    "Tooltip": "عرض غلاف المسار الحالي على مفاتيح LCD"
+  },
   "Localization": {
     "No media playing": "لا يوجد وسائط قيد التشغيل",
     "No lyrics available": "لا توجد كلمات متاحة",
@@ -64,6 +68,23 @@
     "Disconnected": "غير متصل",
     "Unauthorized": "غير مصرح",
     "Disabled": "معطل",
-    "Show lyrics when paused": "إبقاء عرض الكلمات عند الإيقاف المؤقت"
+    "Show lyrics when paused": "إبقاء عرض الكلمات عند الإيقاف المؤقت",
+    "Refresh Artwork": "تحديث الغلاف",
+    "No artwork": "لا يوجد غلاف",
+    "Artwork Style": "نمط العرض",
+    "Cover Rounded Square": "ملء (مربع دائري الحواف)",
+    "Cover Square": "ملء (مربع)",
+    "Cover Circle": "ملء (دائرة)",
+    "Contain Fit": "احتواء (الصورة كاملة)",
+    "Rotate Artwork": "تدوير أثناء التشغيل",
+    "Artwork Opacity": "الشفافية",
+    "When Paused": "عند الإيقاف المؤقت",
+    "Dim Artwork": "تعتيم + أيقونة الإيقاف",
+    "Keep Showing": "الاستمرار في العرض",
+    "Hide": "إخفاء",
+    "Paused Opacity": "شفافية الإيقاف المؤقت",
+    "Idle Placeholder": "عرض أيقونة عند الخمول",
+    "Do Nothing": "لا شيء",
+    "Enable OpenLyrics Source": "تفعيل مصدر OpenLyrics"
   }
 }

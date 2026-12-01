@@ -294,6 +294,18 @@ button:disabled {
     line-height: 1.3;
 }
 
+input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.range-value {
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
 .hidden {
     display: none !important;
 }

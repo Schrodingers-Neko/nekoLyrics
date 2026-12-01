@@ -168,3 +168,41 @@ test("OpenLyricsClient marks unauthorized without spinning and testOpenLyricsCon
     assert.equal(okRes.ok, true);
     assert.equal(okRes.status, 200);
 });
+
+test("OpenLyricsClient.fetchArtwork handles 200 PNG and 204 empty responses cleanly", async () => {
+    // Minimal 1x1 PNG header bytes (signature + IHDR dimensions 64x32)
+    const pngHeader = Buffer.alloc(24);
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(pngHeader, 0);
+    pngHeader.writeUInt32BE(64, 16);
+    pngHeader.writeUInt32BE(32, 20);
+
+    let call = 0;
+    const fakeFetch: typeof globalThis.fetch = async (input, init) => {
+        call++;
+        assert.equal(String(input), "http://127.0.0.1:27636/v1/album-art?format=png&max_size=256");
+        const headers = init?.headers as Record<string, string>;
+        assert.equal(headers.Authorization, "Bearer secret-tok");
+        if (call === 1) {
+            return new Response(pngHeader, {
+                status: 200,
+                headers: { "Content-Type": "image/png", ETag: "\"abc123\"" }
+            });
+        }
+        return new Response(null, { status: 204 });
+    };
+
+    const client = new OpenLyricsClient({ fetchFn: fakeFetch });
+    (client as unknown as { shouldRun: boolean; baseUrl: string; token: string }).shouldRun = true;
+    (client as unknown as { baseUrl: string }).baseUrl = "http://127.0.0.1:27636";
+    (client as unknown as { token: string }).token = "secret-tok";
+
+    const first = await client.fetchArtwork(256);
+    assert.ok(first);
+    assert.equal(first.mimeType, "image/png");
+    assert.equal(first.hash, "abc123");
+    assert.equal(first.width, 64);
+    assert.equal(first.height, 32);
+
+    const second = await client.fetchArtwork(256);
+    assert.equal(second, null);
+});

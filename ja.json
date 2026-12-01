@@ -10,6 +10,10 @@
     "Name": "歌詞コントロールにゃ",
     "Tooltip": "ダイヤルで歌詞オフセットと表示モードを調整"
   },
+  "com.neko.streamdock.nekolyrics.artwork": {
+    "Name": "ジャケット表示にゃ",
+    "Tooltip": "LCD キーに再生中のアルバムアートを表示"
+  },
   "Localization": {
     "No media playing": "再生中のメディアなし",
     "No lyrics available": "歌詞はまだありません",
@@ -64,6 +68,23 @@
     "Disconnected": "切断",
     "Unauthorized": "認証失敗 (401)",
     "Disabled": "無効",
-    "Show lyrics when paused": "一時停止中も現在の歌詞を表示"
+    "Show lyrics when paused": "一時停止中も現在の歌詞を表示",
+    "Refresh Artwork": "アートワークを更新",
+    "No artwork": "画像なし",
+    "Artwork Style": "表示スタイル",
+    "Cover Rounded Square": "カバー（角丸四角）",
+    "Cover Square": "カバー（四角）",
+    "Cover Circle": "カバー（円形）",
+    "Contain Fit": "全体表示（比率維持）",
+    "Rotate Artwork": "再生中に回転する",
+    "Artwork Opacity": "不透明度",
+    "When Paused": "一時停止時",
+    "Dim Artwork": "暗くして一時停止表示",
+    "Keep Showing": "そのまま表示",
+    "Hide": "非表示",
+    "Paused Opacity": "一時停止時の不透明度",
+    "Idle Placeholder": "待機時にプレースホルダーを表示",
+    "Do Nothing": "何もしない",
+    "Enable OpenLyrics Source": "OpenLyrics ソースを有効化"
   }
 }

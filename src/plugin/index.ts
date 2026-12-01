@@ -1,7 +1,9 @@
 import {
+    DEFAULT_ARTWORK_SETTINGS,
     DEFAULT_KNOB_SETTINGS,
     DEFAULT_LYRICS_SETTINGS,
     normalizeGlobalSettings,
+    type ArtworkActionSettings,
     type GlobalSettings,
     type KnobActionSettings,
     type LyricsActionSettings,
@@ -9,6 +11,7 @@ import {
     type PluginToPiMessage,
     type PressAction
 } from "../shared/types.js";
+import { ArtworkDisplayController } from "./controller/artworkDisplayController.js";
 import { LyricsDisplayController } from "./controller/lyricsDisplayController.js";
 import { LyricsKnobController } from "./controller/lyricsKnobController.js";
 import { LyricsSessionService } from "./controller/lyricsSession.js";
@@ -24,6 +27,7 @@ let currentGlobalSettings: GlobalSettings = normalizeGlobalSettings();
 
 const displayControllers = new Map<string, LyricsDisplayController>();
 const knobControllers = new Map<string, LyricsKnobController>();
+const artworkControllers = new Map<string, ArtworkDisplayController>();
 
 function pushStateToPI(targetContext?: string, targetAction?: string): void {
     const message: PluginToPiMessage = {
@@ -61,19 +65,22 @@ function getFirstDisplayMode(): LyricsActionSettings["mode"] {
     return DEFAULT_LYRICS_SETTINGS.mode;
 }
 
+function cycleLyricsDisplayMode(): void {
+    if (displayControllers.size > 0) {
+        for (const ctrl of displayControllers.values()) {
+            ctrl.executePressAction("cycleMode");
+        }
+    }
+    for (const knob of knobControllers.values()) {
+        knob.render();
+    }
+}
+
 function handleKnobPressAction(pressAction: PressAction): void {
     switch (pressAction) {
-        case "cycleMode": {
-            if (displayControllers.size > 0) {
-                for (const ctrl of displayControllers.values()) {
-                    ctrl.executePressAction("cycleMode");
-                }
-            }
-            for (const knob of knobControllers.values()) {
-                knob.render();
-            }
+        case "cycleMode":
+            cycleLyricsDisplayMode();
             break;
-        }
         case "nextCandidate":
             void session.cycleToNextCandidate();
             break;
@@ -159,6 +166,9 @@ async function handlePiMessage(rawPayload: Record<string, unknown>, context: str
             plugin.sendToPropertyInspector(reply, context, action);
             break;
         }
+        case "refreshArtwork":
+            await session.refreshArtwork();
+            break;
     }
 }
 
@@ -261,5 +271,39 @@ const knobAction = new Actions<KnobActionSettings>({
     }
 });
 
+const artworkAction = new Actions<ArtworkActionSettings>({
+    defaultSettings: DEFAULT_ARTWORK_SETTINGS,
+    _willAppear({ context }) {
+        session.addConsumer(context, plugin.pluginDir, { artwork: true });
+        if (!artworkControllers.has(context)) {
+            const ctrl = new ArtworkDisplayController(context, plugin, artworkAction, session, {
+                onCycleLyricsMode: cycleLyricsDisplayMode
+            });
+            artworkControllers.set(context, ctrl);
+            ctrl.onSettingsOrResize();
+        }
+    },
+    _willDisappear({ context }) {
+        log.info("artwork willDisappear:", context);
+        const ctrl = artworkControllers.get(context);
+        ctrl?.dispose();
+        artworkControllers.delete(context);
+        session.removeConsumer(context);
+    },
+    _didReceiveSettings({ context }) {
+        artworkControllers.get(context)?.onSettingsOrResize();
+    },
+    _propertyInspectorDidAppear({ context, action }) {
+        pushStateToPI(context, action);
+    },
+    keyUp({ context }) {
+        artworkControllers.get(context)?.executePressAction();
+    },
+    async sendToPlugin({ payload, context, action }) {
+        await handlePiMessage(payload, context, action);
+    }
+});
+
 plugin.registerAction("lyrics", lyricsAction);
 plugin.registerAction("knob", knobAction);
+plugin.registerAction("artwork", artworkAction);

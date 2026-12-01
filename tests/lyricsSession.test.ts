@@ -13,11 +13,19 @@ import { PlaybackClock } from "../src/plugin/media/playbackClock.js";
 
 class MockMediaBridge extends EventEmitter {
     public started = false;
+    public artworkEnabled = false;
+    public refreshCount = 0;
     public start(): void {
         this.started = true;
     }
     public stop(): void {
         this.started = false;
+    }
+    public setArtworkEnabled(enabled: boolean): void {
+        this.artworkEnabled = enabled;
+    }
+    public refreshArtwork(): void {
+        this.refreshCount++;
     }
     public getLastEvent() {
         return null;
@@ -28,6 +36,8 @@ class MockOpenLyricsClient extends EventEmitter {
     public snapshot: OpenLyricsSnapshot | null = null;
     public posMs = 15_000;
     public started = false;
+    public fetchArtworkCalls = 0;
+    public nextArtwork: { data: Buffer; mimeType: string; hash: string; width: number; height: number } | null = null;
     public start(): void {
         this.started = true;
     }
@@ -43,6 +53,10 @@ class MockOpenLyricsClient extends EventEmitter {
     }
     public getPositionMs(offsetMs = 0) {
         return Math.max(0, this.posMs + offsetMs);
+    }
+    public async fetchArtwork() {
+        this.fetchArtworkCalls++;
+        return this.nextArtwork;
     }
 }
 
@@ -249,6 +263,101 @@ test("LyricsSessionService keeps displaying current lyric line when paused only 
         assert.deepEqual(session.getDisplayFrame(true, (k) => k, true), { kind: "blank" });
     } finally {
         sessionRef?.removeConsumer("ctx-pause");
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+});
+
+test("LyricsSessionService activates artwork on-demand, fetches OpenLyrics art without restarting lyrics, and resets on stop", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "nekolyrics-art-session-"));
+    let sessionRef: LyricsSessionService | null = null;
+    try {
+        const bridge = new MockMediaBridge();
+        const ol = new MockOpenLyricsClient();
+        const cache = new LyricsCache(tmpDir);
+        let onlineSearches = 0;
+        const searchEngine = {
+            search: async () => {
+                onlineSearches++;
+                return [];
+            },
+            getLyric: async () => null
+        } as unknown as HybridSearchEngine;
+
+        const session = new LyricsSessionService(
+            bridge as unknown as MediaBridgeService,
+            new PlaybackClock(() => 1000, () => 1_700_000_000_000),
+            cache,
+            searchEngine,
+            ol as unknown as OpenLyricsClient,
+            () => "en"
+        );
+        sessionRef = session;
+
+        // Lyrics-only consumer keeps artwork disabled on bridge.
+        session.addConsumer("ctx-lyrics", tmpDir);
+        assert.equal(bridge.artworkEnabled, false);
+
+        // Adding an artwork consumer enables bridge artwork delivery.
+        session.addConsumer("ctx-art", tmpDir, { artwork: true });
+        assert.equal(bridge.artworkEnabled, true);
+
+        session.applyGlobalSettings({
+            enabledSources: { openlyrics: true, lrclib: true, netease: false, qqmusic: false },
+            openLyrics: { baseUrl: "http://127.0.0.1:27636", token: "tok" },
+            sourcePriority: ["openlyrics", "lrclib", "netease", "qqmusic"],
+            variantPreference: "original"
+        });
+
+        // Initial OpenLyrics snapshot with no art yet
+        ol.snapshot = makeSnapshot({
+            artwork: { available: false, revision: 1, mime_type: null, width: null, height: null, byte_length: 0, hash: null }
+        });
+        ol.emit("snapshot", ol.snapshot);
+        await new Promise((r) => setTimeout(r, 15));
+        assert.equal(session.getArtworkState().artwork, null);
+        assert.equal(ol.fetchArtworkCalls, 0);
+
+        // Async artwork update arrives on same track without triggering duplicate online searches
+        const pngHeader = Buffer.alloc(24);
+        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(pngHeader, 0);
+        pngHeader.writeUInt32BE(256, 16);
+        pngHeader.writeUInt32BE(256, 20);
+        ol.nextArtwork = { data: pngHeader, mimeType: "image/png", hash: "art-h1", width: 256, height: 256 };
+        ol.snapshot = makeSnapshot({
+            revision: 2,
+            artwork: { available: true, revision: 2, mime_type: "image/png", width: 256, height: 256, byte_length: 24, hash: "art-h1" }
+        });
+        ol.emit("snapshot", ol.snapshot);
+        await new Promise((r) => setTimeout(r, 20));
+        assert.equal(ol.fetchArtworkCalls, 1);
+        assert.equal(session.getArtworkState().artwork?.source, "openlyrics");
+        assert.equal(session.getArtworkState().artwork?.id, "art-h1");
+        assert.equal(onlineSearches, 0);
+
+        // Looping the same track increments track_id while preserving artwork without re-fetching.
+        ol.snapshot = makeSnapshot({
+            sequence: 3,
+            revision: 3,
+            track_id: "inst-1:2",
+            artwork: { available: true, revision: 2, mime_type: "image/png", width: 256, height: 256, byte_length: 24, hash: "art-h1" }
+        });
+        ol.emit("snapshot", ol.snapshot);
+        await new Promise((r) => setTimeout(r, 20));
+        assert.equal(ol.fetchArtworkCalls, 1);
+        assert.equal(session.getArtworkState().artwork?.id, "art-h1");
+
+        // Stopping playback clears artwork immediately.
+        ol.snapshot = makeSnapshot({ playback: { state: "stopped", position_seconds: null, sampled_at_ms: 10_000 }, track: null, artwork: null });
+        ol.emit("snapshot", ol.snapshot);
+        await new Promise((r) => setTimeout(r, 10));
+        assert.equal(session.getArtworkState().artwork, null);
+
+        // Removing the artwork consumer disables bridge artwork delivery again.
+        session.removeConsumer("ctx-art");
+        assert.equal(bridge.artworkEnabled, false);
+    } finally {
+        sessionRef?.removeConsumer("ctx-art");
+        sessionRef?.removeConsumer("ctx-lyrics");
         fs.rmSync(tmpDir, { recursive: true, force: true });
     }
 });

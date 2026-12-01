@@ -10,6 +10,10 @@
     "Name": "Управление текстом Мяу",
     "Tooltip": "Настройка смещения и режима вращением энкодера"
   },
+  "com.neko.streamdock.nekolyrics.artwork": {
+    "Name": "Обложка Мяу",
+    "Tooltip": "Показывать обложку текущего трека на LCD-клавишах"
+  },
   "Localization": {
     "No media playing": "Нет воспроизведения",
     "No lyrics available": "Нет текста песни",
@@ -64,6 +68,23 @@
     "Disconnected": "Отключено",
     "Unauthorized": "Нет доступа (401)",
     "Disabled": "Отключено",
-    "Show lyrics when paused": "Показывать текст на паузе"
+    "Show lyrics when paused": "Показывать текст на паузе",
+    "Refresh Artwork": "Обновить обложку",
+    "No artwork": "Нет обложки",
+    "Artwork Style": "Стиль отображения",
+    "Cover Rounded Square": "Заполнение (Скруглённый квадрат)",
+    "Cover Square": "Заполнение (Квадрат)",
+    "Cover Circle": "Заполнение (Круг)",
+    "Contain Fit": "Вписать целиком",
+    "Rotate Artwork": "Вращать при воспроизведении",
+    "Artwork Opacity": "Непрозрачность",
+    "When Paused": "При паузе",
+    "Dim Artwork": "Затемнить + значок паузы",
+    "Keep Showing": "Продолжать показывать",
+    "Hide": "Скрыть",
+    "Paused Opacity": "Непрозрачность на паузе",
+    "Idle Placeholder": "Показывать заглушку в простое",
+    "Do Nothing": "Ничего не делать",
+    "Enable OpenLyrics Source": "Включить источник OpenLyrics"
   }
 }

@@ -10,6 +10,10 @@
     "Name": "Şarkı Sözü Kontrolü Miyav",
     "Tooltip": "Düğme ile zaman kayması ve görünüm modunu ayarla"
   },
+  "com.neko.streamdock.nekolyrics.artwork": {
+    "Name": "Albüm Kapağı Miyav",
+    "Tooltip": "Çalan parçanın albüm kapağını LCD tuşlarda göster"
+  },
   "Localization": {
     "No media playing": "Oynatılan medya yok",
     "No lyrics available": "Şarkı sözü yok",
@@ -64,6 +68,23 @@
     "Disconnected": "Bağlantı kesildi",
     "Unauthorized": "Yetkisiz",
     "Disabled": "Devre dışı",
-    "Show lyrics when paused": "Duraklatıldığında sözleri göstermeyi sürdür"
+    "Show lyrics when paused": "Duraklatıldığında sözleri göstermeyi sürdür",
+    "Refresh Artwork": "Kapağı Yenile",
+    "No artwork": "Kapak yok",
+    "Artwork Style": "Görünüm Stili",
+    "Cover Rounded Square": "Doldur (Yuvarlatılmış Kare)",
+    "Cover Square": "Doldur (Kare)",
+    "Cover Circle": "Doldur (Daire)",
+    "Contain Fit": "Sığdır (Tam Görsel)",
+    "Rotate Artwork": "Çalarken döndür",
+    "Artwork Opacity": "Opaklık",
+    "When Paused": "Duraklatıldığında",
+    "Dim Artwork": "Karart + Duraklatma Simgesi",
+    "Keep Showing": "Göstermeye Devam Et",
+    "Hide": "Gizle",
+    "Paused Opacity": "Duraklatma Opaklığı",
+    "Idle Placeholder": "Boştayken yer tutucu göster",
+    "Do Nothing": "Hiçbir Şey Yapma",
+    "Enable OpenLyrics Source": "OpenLyrics kaynağını etkinleştir"
   }
 }
