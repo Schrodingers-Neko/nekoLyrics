@@ -1,6 +1,6 @@
 # AGENTS.md — com.neko.streamdock.nekolyrics
 
-Cross-platform, real-time synced lyrics plugin for **Mirabox Stream Dock** (`SDKVersion: 3`), tailored for the **Stream Dock N4 Pro** (Control Bar, 10 LCD keys, and 4 rotary knobs) as well as standard `Keypad` / `Card` Stream Dock models.
+Cross-platform, real-time synced lyrics plugin for **Mirabox Stream Dock** (`SDKVersion: 3`), tailored for the **Stream Dock N4 Pro** (Control Bar and 4 rotary knobs) as well as compatible `Card` Stream Dock models.
 
 ## Architecture
 
@@ -15,7 +15,7 @@ Cross-platform, real-time synced lyrics plugin for **Mirabox Stream Dock** (`SDK
 | **Locales** | Root `*.json` (15 files) | JSON | 14 required Mirabox SDK locales (`de`, `el`, `en`, `es`, `fr`, `it`, `ja`, `ko`, `pl`, `pt`, `ru`, `tr`, `zh_CN`, `zh_HK`) + `ar` |
 
 ### Actions Declared in `manifest.json`
-1. `com.neko.streamdock.nekolyrics.lyrics` (`Controllers: ["Keypad", "Card"]`) — renders synced lyrics dynamically using `payload.width` / `payload.height` (with legacy `touchbarWidth`/`touchbarHeight` fallback).
+1. `com.neko.streamdock.nekolyrics.lyrics` (`Controllers: ["Card"]`) — renders synced lyrics dynamically on Control Bar / Card surfaces using `payload.width` / `payload.height` (with legacy `touchbarWidth`/`touchbarHeight` fallback). Not exposed on LCD `Keypad` keys where multi-word lyrics are too small to read comfortably.
 2. `com.neko.streamdock.nekolyrics.knob` (`Controllers: ["Knob"]`) — rotary dial HUD for N4 Pro; `dialRotate` adjusts lyric offset in real time, `dialUp` and bare `touchTap` invoke the configured press action.
 
 ## Commands

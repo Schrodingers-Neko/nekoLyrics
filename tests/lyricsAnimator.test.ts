@@ -66,7 +66,7 @@ test("LyricsAnimator scroll and single modes display current line and handle fin
     }
 });
 
-test("LyricsAnimator adapts cleanly to square LCD keys and clamps overflowing lines", () => {
+test("LyricsAnimator adapts cleanly to compact surfaces and clamps overflowing lines", () => {
     const anim = new LyricsAnimator(144, 144);
     anim.setMode("fade");
     anim.addLine("A very long lyric line that should be clamped within key bounds", "Second very long line");

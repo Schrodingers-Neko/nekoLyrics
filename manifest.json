@@ -34,7 +34,6 @@
       "Icon": "res/icon.png",
       "PropertyInspectorPath": "propertyInspector/lyrics/index.html",
       "Controllers": [
-        "Keypad",
         "Card"
       ],
       "DisableAutomaticStates": true,
