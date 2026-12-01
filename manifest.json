@@ -6,7 +6,7 @@
   "Category": "Lyrics",
   "Icon": "res/icon.png",
   "CategoryIcon": "res/icon.png",
-  "Version": "2.1.0",
+  "Version": "2.2.0",
   "URL": "https://github.com/Schrodingers-Neko/nekoLyrics",
   "CodePathWin": "plugin/index.js",
   "CodePathMac": "plugin/index.js",
@@ -74,6 +74,34 @@
       "States": [
         {
           "Image": "res/large.png",
+          "TitleAlignment": "center"
+        }
+      ]
+    },
+    {
+      "UUID": "com.neko.streamdock.nekolyrics.artwork",
+      "Name": "Album Artwork Meow",
+      "Tooltip": "Display current track album artwork on LCD keys",
+      "Icon": "res/artwork.png",
+      "PropertyInspectorPath": "propertyInspector/artwork/index.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "Settings": {
+        "artworkStyle": "cover-rounded",
+        "rotateArtwork": false,
+        "artworkOpacity": 100,
+        "pausedBehavior": "dim",
+        "pausedOpacity": 50,
+        "showIdlePlaceholder": true,
+        "pressAction": "refreshArtwork"
+      },
+      "States": [
+        {
+          "Image": "res/artwork-large.png",
           "TitleAlignment": "center"
         }
       ]

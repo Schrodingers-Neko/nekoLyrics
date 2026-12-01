@@ -21,7 +21,7 @@ export interface FetchedLyricResult {
 type FetchLike = typeof globalThis.fetch;
 
 const REQUEST_TIMEOUT_MS = 4500;
-const LRCLIB_USER_AGENT = "nekoLyrics/2.1.0 (https://github.com/Schrodingers-Neko/nekoLyrics)";
+const LRCLIB_USER_AGENT = "nekoLyrics/2.2.0 (https://github.com/Schrodingers-Neko/nekoLyrics)";
 const VERSION_KEYWORDS = ["remix", "edit", "acoustic", "live", "cover", "piano", "version", "remaster"];
 
 interface NeteaseSearchResponse {
